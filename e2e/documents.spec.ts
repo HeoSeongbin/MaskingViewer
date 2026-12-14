@@ -15,7 +15,7 @@ test('opens every raster input format locally, rejects disguised and damaged inp
       .getByLabel('문서 파일 선택')
       .setInputFiles(path.join(fixtures, `image.${extension}`));
     await expect(
-      page.getByRole('img', { name: `image.${extension} 1페이지 미리보기` }),
+      page.getByRole('region', { name: `image.${extension} 1페이지 미리보기` }),
     ).toHaveAttribute('aria-busy', 'false');
     await expect(page.locator('.document-stage canvas')).toBeVisible();
   }

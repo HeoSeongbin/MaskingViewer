@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Stage,
   Layer,
@@ -23,6 +24,10 @@ import {
 } from '../../core/geometry/coordinateTransform';
 import type { Point } from '../../core/geometry/transformMatrix';
 import { EditToolbar } from '../toolbar/EditToolbar';
+import { useWorkspaceStore } from '../../stores/workspaceStore';
+import { SplitHandle } from './SplitHandle';
+import { rasterMaskBounds } from '../../core/masking/rasterMaskBounds';
+const EMPTY_SOURCE = { width: 1, height: 1 };
 export function DocumentViewer({ document }: { document: DocumentModel }) {
   const { page, error } = useRenderedPage(
     document.id,
@@ -33,6 +38,8 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
   const edit = useEditStore((state) => state.pages[key] ?? DEFAULT_EDIT);
   const view = useEditStore((state) => state.views[key] ?? DEFAULT_VIEW);
   const tool = useEditStore((state) => state.tool);
+  const mode = useWorkspaceStore((state) => state.mode);
+  const split = useWorkspaceStore((state) => state.split);
   const preview = useColorPreview(page?.canvas, edit);
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ pointerId: number; point: Point; pan: Point } | null>(
@@ -40,14 +47,35 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
   );
   const [size, setSize] = useState({ width: 400, height: 500 });
   const [pointer, setPointer] = useState<Point | null>(null);
-  const source = page?.metadata ?? { width: 1, height: 1 };
+  const source = page?.metadata ?? EMPTY_SOURCE;
+  const outputScale = page?.metadata.unit === 'pt' ? 150 / 72 : 1;
+  const resultMasks = useMemo(
+    () =>
+      edit.masks.map((mask) => {
+        const outputSize = {
+          width: Math.ceil(source.width * outputScale),
+          height: Math.ceil(source.height * outputScale),
+        };
+        const rect = rasterMaskBounds(mask, source, outputSize);
+        const sx = outputSize.width / source.width,
+          sy = outputSize.height / source.height;
+        return {
+          ...mask,
+          x: rect.x / sx,
+          y: rect.y / sy,
+          width: rect.width / sx,
+          height: rect.height / sy,
+        };
+      }),
+    [edit.masks, source, outputScale],
+  );
   const display = displayGeometry(source, edit, view, size);
   const masking = useMaskGesture(
     key,
     source,
     size,
     display.matrix,
-    Boolean(preview.canvas && !error),
+    Boolean(preview.canvas && !error && mode === 'edit'),
   );
   useEffect(() => {
     if (page) useEditStore.getState().reportZoom(key, display.zoom);
@@ -120,6 +148,15 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
   const errorMessage = error ?? preview.error;
   return (
     <>
+      {page &&
+        createPortal(
+          <span className="status-resolution">
+            {Math.round(source.width)} × {Math.round(source.height)}{' '}
+            {page.metadata.unit} · 마스킹 {edit.masks.length}개{' '}
+            <span className="status-divider">|</span>
+          </span>,
+          window.document.getElementById('page-info')!,
+        )}
       {page && (
         <EditToolbar
           pageId={key}
@@ -130,13 +167,18 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
       <div
         ref={ref}
         className={`document-stage tool-${tool}`}
-        role="img"
+        role="region"
         aria-label={`${document.name} ${document.currentPage + 1}페이지 미리보기`}
         aria-busy={!errorMessage && (!page || preview.pending)}
         tabIndex={0}
         onPointerDown={(event) => {
-          if (masking.down(event)) return;
-          if (tool !== 'hand' || !page || event.button !== 0) return;
+          if (mode === 'edit' && masking.down(event)) return;
+          if (
+            (tool !== 'hand' && mode === 'edit') ||
+            !page ||
+            event.button !== 0
+          )
+            return;
           const point = screenToStage(
             { x: event.clientX, y: event.clientY },
             event.currentTarget.getBoundingClientRect(),
@@ -157,7 +199,7 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
             size,
           );
           setPointer(point);
-          masking.move(event);
+          if (mode === 'edit') masking.move(event);
           const start = drag.current;
           if (start && start.pointerId === event.pointerId)
             panTo({
@@ -166,7 +208,7 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
             });
         }}
         onPointerUp={(event) => {
-          masking.up(event);
+          if (mode === 'edit') masking.up(event);
           drag.current = null;
           if (event.currentTarget.hasPointerCapture(event.pointerId))
             event.currentTarget.releasePointerCapture(event.pointerId);
@@ -197,6 +239,9 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
         data-pan-x={display.pan.x}
         data-pan-y={display.pan.y}
         data-rotation={edit.rotation}
+        data-flip-x={edit.flipX}
+        data-flip-y={edit.flipY}
+        data-mode={mode}
       >
         {errorMessage ? (
           <p role="alert" className="render-error">
@@ -222,51 +267,99 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
                   ((edit.rotation % 180 ? edit.flipX : edit.flipY) ? -1 : 1)
                 }
               >
+                <Rect
+                  width={source.width}
+                  height={source.height}
+                  fill="#ffffff"
+                />
                 <KonvaImage
                   image={preview.canvas}
                   width={source.width}
                   height={source.height}
                 />
-                {!masking.hidden &&
-                  masking.masks.map((mask) => (
-                    <Group key={mask.id}>
-                      <Rect
-                        x={mask.x}
-                        y={mask.y}
-                        width={mask.width}
-                        height={mask.height}
-                        fill={mask.fill}
-                      />
-                      {tool === 'select' && mask.id === masking.selectedId && (
-                        <>
+              </Group>
+              <Group
+                clipX={mode === 'split' ? (size.width * split) / 100 : 0}
+                clipY={0}
+                clipWidth={
+                  mode === 'split' ? size.width * (1 - split / 100) : size.width
+                }
+                clipHeight={size.height}
+              >
+                <Group
+                  x={matrix[4]}
+                  y={matrix[5]}
+                  rotation={edit.rotation}
+                  scaleX={
+                    display.zoom *
+                    ((edit.rotation % 180 ? edit.flipY : edit.flipX) ? -1 : 1)
+                  }
+                  scaleY={
+                    display.zoom *
+                    ((edit.rotation % 180 ? edit.flipX : edit.flipY) ? -1 : 1)
+                  }
+                >
+                  {(mode !== 'edit' || !masking.hidden) &&
+                    (mode === 'edit' ? masking.masks : resultMasks).map(
+                      (mask) => (
+                        <Group key={mask.id}>
                           <Rect
                             x={mask.x}
                             y={mask.y}
                             width={mask.width}
                             height={mask.height}
-                            stroke="#00b8ff"
-                            strokeWidth={2 / display.zoom}
+                            fill={mask.fill}
                           />
-                          {Object.entries(maskCorners(mask)).map(
-                            ([corner, point]) => (
-                              <Circle
-                                key={corner}
-                                x={point.x}
-                                y={point.y}
-                                radius={5 / display.zoom}
-                                fill="#ffffff"
-                                stroke="#007db3"
-                                strokeWidth={1 / display.zoom}
-                              />
-                            ),
-                          )}
-                        </>
-                      )}
-                    </Group>
-                  ))}
+                          {mode === 'edit' &&
+                            tool === 'select' &&
+                            mask.id === masking.selectedId && (
+                              <>
+                                <Rect
+                                  x={mask.x}
+                                  y={mask.y}
+                                  width={mask.width}
+                                  height={mask.height}
+                                  stroke="#00b8ff"
+                                  strokeWidth={2 / display.zoom}
+                                />
+                                {Object.entries(maskCorners(mask)).map(
+                                  ([corner, point]) => (
+                                    <Circle
+                                      key={corner}
+                                      x={point.x}
+                                      y={point.y}
+                                      radius={5 / display.zoom}
+                                      fill="#ffffff"
+                                      stroke="#007db3"
+                                      strokeWidth={1 / display.zoom}
+                                    />
+                                  ),
+                                )}
+                              </>
+                            )}
+                        </Group>
+                      ),
+                    )}
+                </Group>
               </Group>
             </Layer>
           </Stage>
+        )}
+        {page && mode === 'split' && (
+          <SplitHandle
+            value={split}
+            onChange={useWorkspaceStore.getState().setSplit}
+          />
+        )}
+        {page && mode !== 'edit' && (
+          <div className="comparison-labels">
+            <span className="sr-only">
+              회전·반전·색상 보정을 유지한 마스킹 전후 비교입니다. PDF 경계는
+              150 DPI 기준 미리보기이며 실제 파일은 다운로드에서 검증합니다.
+            </span>
+            <span>{mode === 'split' ? '마스킹 전' : '결과 미리보기'}</span>
+            <span>마스킹 적용 후</span>
+          </div>
         )}
         {page && (
           <span className="page-dimensions">

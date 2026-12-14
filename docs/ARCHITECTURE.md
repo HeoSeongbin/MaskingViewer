@@ -62,7 +62,7 @@ PDF는 새 PDFDocument에 마스킹 완료 PNG만 삽입한다. 원본 객체·�
 
 - 전역 페이지 decode 큐는 한 번에 하나, 썸네일은 주변 최대 7개/160px, LRU는 48MiB다.
 - 출력 Canvas는 cache에 넣지 않고 RGBA를 읽자마자 0 크기로 해제한다. Worker에 ArrayBuffer 소유권을 transfer한다.
-- 픽셀 Worker는 4.31KB이며 무거운 최종 인코더는 필요할 때 읽는다. PDF는 PNG+RGB 해시만 누적한다.
+- 픽셀 Worker는 기존 릴리스 4.31KB, re-design 빌드 4.41KB이며 무거운 최종 인코더는 필요할 때 읽는다. PDF는 PNG+RGB 해시만 누적한다.
 - Worker 성공/실패/취소/60초 timeout에서 terminate한다. 단일 출력 lock은 finally에서 해제한다.
 - OffscreenCanvas 미지원은 DOM 인코딩을 사용한다. Worker 자체가 없으면 같은 커널의 cooperative chunk와 100만 픽셀/8MiB 제한을 사용한다.
 - 출력 128MiB 추정 예산, 최대 200페이지 및 입력/Canvas 한도를 검사하고 초과 시 자동 화질 저하 대신 오류를 표시한다.
@@ -70,6 +70,16 @@ PDF는 새 PDFDocument에 마스킹 완료 PNG만 삽입한다. 원본 객체·�
 native decoder/Canvas/GPU/GC는 추정 예산과 CDP JS heap 표본 밖에 있다. 전체 결과 Blob 버퍼가 필요하며 디스크 스트리밍은 미구현이다. 실제 측정 범위는 performance JSON과 PROGRESS.md를 확인한다.
 
 ## 검증과 배포 경계
+
+### re-design 비교 화면
+
+workspaceStore가 편집/결과/분할 모드, 0–100% 분할 위치와 Inspector 탭을 소유한다. editStore의 원본 좌표·이미지 보정·이력 및 ExportPanel의 출력 snapshot과는 별개다. WorkspaceLayout의 접이식 패널과 React portal은 기존 제어를 재배치할 뿐 페이지 디코딩 계약을 변경하지 않는다.
+
+DocumentViewer는 기존 페이지/색상 Canvas를 한 번 표시하고, 같은 affine 변환을 적용한 마스킹 그룹을 화면 좌표의 clip으로 나눈다. 결과 모드에서는 모든 저장 mask를, 편집 모드에서는 기존 숨김·선택·draft 정책을 사용한다. result mask의 투영은 memo화하며 분할 위치는 재디코딩·색상 Worker 재실행·인코딩을 유발하지 않는다. split handle은 DOM slider로 키보드/포인터 이벤트를 담당하고 Viewer는 인터랙티브 자식을 포함하는 region으로 노출한다.
+
+rasterMaskBounds는 출력과 결과 미리보기의 바깥 방향 반올림·1 출력 픽셀 여백 계산을 공유한다. PDF 미리보기는 150 DPI 기준이며 최종 DPI/인코딩의 모든 픽셀을 대체하지 않는다. 실제 파일 생성은 기존 ExportPipeline을 통과하며 화면 모드·clip·zoom·pan·테마·패널 크기는 입력하지 않는다. 새 고해상도 결과 이미지를 페이지마다 보관하지 않는다.
+
+### 자동 검사와 운영 배포
 
 Vitest는 순수 좌표/색상/마스킹/이력·자원·Worker를, Playwright는 production 서브경로의 실제 파일·픽셀·다운로드·재개방과 axe 접근성을 검사한다. 외부 배포 config는 같은 release.spec.ts를 실제 HTTPS 사이트에 실행하며 EXPECTED_REVISION으로 build-info.json을 대조한다. 메타데이터 확인만으로 앱 기능 검증을 대신하지 않는다.
 

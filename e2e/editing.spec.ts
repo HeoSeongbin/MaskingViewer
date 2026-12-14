@@ -44,24 +44,32 @@ test('compound geometry and worker colors produce expected asymmetric pixels at 
       { x, y },
     );
   await expect.poll(() => sample(-25, -15)).toEqual([255, 0, 0, 255]);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '오른쪽 90°' }).click();
   await expect.poll(() => sample(15, -25)).toEqual([255, 0, 0, 255]);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '좌우 반전', exact: true }).click();
   await expect.poll(() => sample(-15, -25)).toEqual([255, 0, 0, 255]);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '상하 반전', exact: true }).click();
   await expect.poll(() => sample(-15, 25)).toEqual([255, 0, 0, 255]);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '색상 반전', exact: true }).click();
   await expect(stage).toHaveAttribute('aria-busy', 'false');
   await expect.poll(() => sample(-15, 25)).toEqual([0, 255, 255, 255]);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByLabel('색상 모드', { exact: true }).selectOption('grayscale');
   await expect(stage).toHaveAttribute('aria-busy', 'false');
   await expect.poll(() => sample(-15, 25)).toEqual([201, 201, 201, 255]);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByLabel('색상 모드', { exact: true }).selectOption('binary');
   await expect(stage).toHaveAttribute('aria-busy', 'false');
   await expect.poll(() => sample(-15, 25)).toEqual([255, 255, 255, 255]);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '전체 편집 복원' }).click();
   await expect(stage).toHaveAttribute('aria-busy', 'false');
   await expect.poll(() => sample(-25, -15)).toEqual([255, 0, 0, 255]);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByLabel('밝기', { exact: true }).focus();
   await page.getByLabel('밝기', { exact: true }).press('Home');
   await expect(stage).toHaveAttribute('aria-busy', 'false');
@@ -72,6 +80,7 @@ test('compound geometry and worker colors produce expected asymmetric pixels at 
   await page.getByLabel('대비', { exact: true }).press('Home');
   await expect(stage).toHaveAttribute('aria-busy', 'false');
   await expect.poll(() => sample(-25, -15)).toEqual([128, 128, 128, 255]);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '색상 복원', exact: true }).click();
   await expect(stage).toHaveAttribute('aria-busy', 'false');
   expect(errors).toEqual([]);
@@ -87,7 +96,9 @@ test('PDF page edit persistence, undo/redo and file close isolate histories', as
     'aria-busy',
     'false',
   );
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '오른쪽 90°' }).click();
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '좌우 반전', exact: true }).click();
   await expect(
     page.getByRole('button', { name: '1페이지 선택' }),
@@ -99,6 +110,7 @@ test('PDF page edit persistence, undo/redo and file close isolate histories', as
   );
   await page.getByRole('button', { name: '3페이지 선택' }).click();
   await expect(page.locator('.page-dimensions')).toContainText('400 × 320 pt');
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '오른쪽 90°' }).click();
   await expect(page.locator('.page-dimensions')).toContainText(
     '편집 320 × 400',
@@ -108,14 +120,17 @@ test('PDF page edit persistence, undo/redo and file close isolate histories', as
     'data-rotation',
     '90',
   );
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await expect(
     page.getByRole('button', { name: '좌우 반전', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Control+z');
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await expect(
     page.getByRole('button', { name: '좌우 반전', exact: true }),
   ).toHaveAttribute('aria-pressed', 'false');
   await page.keyboard.press('Control+Shift+z');
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await expect(
     page.getByRole('button', { name: '좌우 반전', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
@@ -183,6 +198,7 @@ test('zoom presets, pointer anchored wheel, hand pan, scroll and mobile controls
   await page.getByRole('button', { name: '화면 맞춤' }).click();
   await expect(stage).toHaveAttribute('data-pan-x', '0');
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await expect(
     page.getByRole('button', { name: '상하 반전', exact: true }),
   ).toBeVisible();
@@ -204,8 +220,10 @@ test('color worker failures are recoverable and unsupported workers use bounded 
     'aria-busy',
     'false',
   );
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '색상 반전', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('색상 처리에 실패');
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '색상 복원', exact: true }).click();
   await expect(page.locator('.document-stage canvas')).toBeVisible();
   await page.addInitScript(() => {
@@ -222,6 +240,7 @@ test('color worker failures are recoverable and unsupported workers use bounded 
     'aria-busy',
     'false',
   );
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '색상 반전', exact: true }).click();
   await expect(page.locator('.document-stage')).toHaveAttribute(
     'aria-busy',
@@ -240,6 +259,7 @@ test('TIFF color preview and thumbnail pixels agree and page switching cancels s
     .setInputFiles(path.join(fixtures, 'pages-8.tif'));
   const stage = page.locator('.document-stage');
   await expect(stage).toHaveAttribute('aria-busy', 'false');
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '색상 반전', exact: true }).click();
   await expect(stage).toHaveAttribute('aria-busy', 'false');
   const centerPixel = (canvas: HTMLCanvasElement) =>
@@ -264,6 +284,7 @@ test('TIFF color preview and thumbnail pixels agree and page switching cancels s
         .evaluate(centerPixel),
     )
     .toEqual([215, 215, 215, 255]);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByLabel('색상 모드', { exact: true }).selectOption('grayscale');
   await page.getByRole('button', { name: '다음 페이지' }).click();
   await expect(stage).toHaveAttribute('aria-busy', 'false');

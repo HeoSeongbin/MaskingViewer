@@ -60,7 +60,7 @@ export function useMaskGesture(
         ['z', 'y'].includes(event.key.toLowerCase())
       )
         cancel();
-      if (event.key === 'Delete' && selected) {
+      if (event.key === 'Delete' && selected && ready) {
         event.preventDefault();
         cancel();
         useEditStore.getState().update(key, {
@@ -71,7 +71,7 @@ export function useMaskGesture(
     };
     window.addEventListener('keydown', keyboard);
     return () => window.removeEventListener('keydown', keyboard);
-  }, [key, edit.masks, selected]);
+  }, [key, edit.masks, selected, ready]);
   const point = (event: ReactPointerEvent<HTMLDivElement>) =>
     screenToStage(
       { x: event.clientX, y: event.clientY },

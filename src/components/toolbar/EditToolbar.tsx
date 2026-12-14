@@ -1,4 +1,16 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  MousePointer2,
+  Hand,
+  ScanLine,
+  Crosshair,
+  ZoomIn,
+  ZoomOut,
+  Maximize,
+  MoveHorizontal,
+} from 'lucide-react';
+import { useWorkspaceStore } from '../../stores/workspaceStore';
 import { useEditStore, DEFAULT_EDIT } from '../../stores/editStore';
 import type { PageEdit } from '../../stores/editStore';
 import {
@@ -57,8 +69,8 @@ export function EditToolbar({
   onZoom: (value: number) => void;
 }) {
   const edit = useEditStore((state) => state.pages[pageId] ?? DEFAULT_EDIT);
-  const history = useEditStore((state) => state.history[pageId]);
   const tool = useEditStore((state) => state.tool);
+  const mode = useWorkspaceStore((state) => state.mode);
   const update = (patch: Partial<PageEdit>) =>
     useEditStore.getState().update(pageId, patch);
   const fit = (mode: Viewport['mode']) =>
@@ -85,169 +97,229 @@ export function EditToolbar({
   }, [pageId]);
   return (
     <>
-      <div className="edit-toolbar" role="toolbar" aria-label="문서 편집 도구">
-        <div className="tool-group">
-          <button
-            aria-pressed={tool === 'select'}
-            onClick={() => useEditStore.getState().setTool('select')}
-          >
-            선택
-          </button>
-          <button
-            aria-pressed={tool === 'mask'}
-            onClick={() => useEditStore.getState().setTool('mask')}
-          >
-            사각형 마스킹
-          </button>
-          <button
-            aria-pressed={tool === 'inspect'}
-            onClick={() => useEditStore.getState().setTool('inspect')}
-            title="원본 좌표 확인"
-          >
-            좌표 확인
-          </button>
-          <button
-            aria-pressed={tool === 'hand'}
-            onClick={() => useEditStore.getState().setTool('hand')}
-            title="드래그로 화면 이동"
-          >
-            손 도구
-          </button>
-        </div>
-        <div className="tool-group">
-          <button aria-label="축소" onClick={() => onZoom(zoom / 1.25)}>
-            −
-          </button>
-          <label>
-            배율{' '}
+      {createPortal(
+        <div
+          className="edit-toolbar"
+          role="toolbar"
+          aria-label="문서 편집 도구"
+        >
+          <div className="tool-group">
+            <button
+              title="선택 · 영역 이동 및 크기 조절"
+              aria-label="선택"
+              disabled={mode !== 'edit'}
+              aria-pressed={tool === 'select'}
+              onClick={() => {
+                useEditStore.getState().setTool('select');
+                useWorkspaceStore.getState().setInspector('mask');
+              }}
+            >
+              <MousePointer2 size={18} />
+            </button>
+            <button
+              title="사각형 마스킹"
+              aria-label="사각형 마스킹"
+              disabled={mode !== 'edit'}
+              aria-pressed={tool === 'mask'}
+              onClick={() => {
+                useEditStore.getState().setTool('mask');
+                useWorkspaceStore.getState().setInspector('mask');
+              }}
+            >
+              <ScanLine size={18} />
+            </button>
+            <button
+              aria-pressed={tool === 'inspect'}
+              onClick={() => useEditStore.getState().setTool('inspect')}
+              title="원본 좌표 확인"
+              aria-label="좌표 확인"
+            >
+              <Crosshair size={18} />
+            </button>
+            <button
+              aria-pressed={tool === 'hand'}
+              onClick={() => useEditStore.getState().setTool('hand')}
+              title="드래그로 화면 이동"
+              aria-label="손 도구"
+            >
+              <Hand size={18} />
+            </button>
+          </div>
+          <div className="tool-group">
+            <button
+              aria-label="축소"
+              title="축소"
+              onClick={() => onZoom(zoom / 1.25)}
+            >
+              <ZoomOut size={18} />
+            </button>
+            <button
+              aria-label="확대"
+              title="확대"
+              onClick={() => onZoom(zoom * 1.25)}
+            >
+              <ZoomIn size={18} />
+            </button>
+            <button
+              aria-label="화면 맞춤"
+              title="화면 맞춤"
+              onClick={() => fit('fit')}
+            >
+              <Maximize size={18} />
+            </button>
+            <button
+              aria-label="너비 맞춤"
+              title="너비 맞춤"
+              onClick={() => fit('width')}
+            >
+              <MoveHorizontal size={18} />
+            </button>
+          </div>
+        </div>,
+        document.getElementById('editing-tools')!,
+      )}
+      {createPortal(
+        <div className="zoom-controls">
+          <div className="tool-group">
+            <label>
+              배율{' '}
+              <input
+                key={Math.round(zoom * 10000)}
+                aria-label="확대 비율"
+                type="number"
+                min={MIN_ZOOM * 100}
+                max={MAX_ZOOM * 100}
+                step="1"
+                defaultValue={Math.round(zoom * 100)}
+                onBlur={(event) => {
+                  if (event.target.value && event.target.validity.valid)
+                    onZoom(Number(event.target.value) / 100);
+                  else event.target.value = String(Math.round(zoom * 100));
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') event.currentTarget.blur();
+                }}
+              />
+              %
+            </label>
             <input
-              key={Math.round(zoom * 10000)}
-              aria-label="확대 비율"
-              type="number"
+              aria-label="확대 슬라이더"
+              type="range"
               min={MIN_ZOOM * 100}
               max={MAX_ZOOM * 100}
-              step="1"
-              defaultValue={Math.round(zoom * 100)}
-              onBlur={(event) => {
-                if (event.target.value && event.target.validity.valid)
-                  onZoom(Number(event.target.value) / 100);
-                else event.target.value = String(Math.round(zoom * 100));
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') event.currentTarget.blur();
-              }}
+              value={Math.round(zoom * 100)}
+              onChange={(event) => onZoom(Number(event.target.value) / 100)}
             />
-            %
+            <button onClick={() => onZoom(1)}>100%</button>
+          </div>
+        </div>,
+        document.getElementById('zoom-controls')!,
+      )}
+      {createPortal(
+        <div className="adjustment-controls">
+          <h3>회전 및 반전</h3>
+          <div className="tool-group">
+            <button
+              onClick={() =>
+                update({
+                  rotation: ((edit.rotation + 270) %
+                    360) as PageEdit['rotation'],
+                })
+              }
+            >
+              왼쪽 90°
+            </button>
+            <button
+              onClick={() =>
+                update({
+                  rotation: ((edit.rotation + 90) %
+                    360) as PageEdit['rotation'],
+                })
+              }
+            >
+              오른쪽 90°
+            </button>
+            <button
+              onClick={() =>
+                update({
+                  rotation: ((edit.rotation + 180) %
+                    360) as PageEdit['rotation'],
+                })
+              }
+            >
+              180° 회전
+            </button>
+            <button onClick={() => update({ rotation: 0 })}>각도 복원</button>
+            <button
+              aria-pressed={edit.flipX}
+              onClick={() => update({ flipX: !edit.flipX })}
+            >
+              좌우 반전
+            </button>
+            <button
+              aria-pressed={edit.flipY}
+              onClick={() => update({ flipY: !edit.flipY })}
+            >
+              상하 반전
+            </button>
+          </div>
+        </div>,
+        document.getElementById('adjustment-geometry')!,
+      )}
+      {createPortal(
+        <div className="color-toolbar" aria-label="이미지 색상 처리">
+          <button
+            aria-pressed={edit.invert}
+            onClick={() => update({ invert: !edit.invert })}
+          >
+            색상 반전
+          </button>
+          <label>
+            색상 모드{' '}
+            <select
+              aria-label="색상 모드"
+              value={edit.tone}
+              onChange={(event) =>
+                update({ tone: event.target.value as PageEdit['tone'] })
+              }
+            >
+              <option value="original">원본 색상</option>
+              <option value="grayscale">Grayscale</option>
+              <option value="binary">흑백 (임계값 128)</option>
+            </select>
           </label>
-          <button aria-label="확대" onClick={() => onZoom(zoom * 1.25)}>
-            +
-          </button>
-          <button onClick={() => onZoom(1)}>100%</button>
-          <button onClick={() => fit('fit')}>화면 맞춤</button>
-          <button onClick={() => fit('width')}>너비 맞춤</button>
-        </div>
-        <div className="tool-group">
+          <ColorSlider
+            key={`${pageId}:brightness`}
+            pageId={pageId}
+            field="brightness"
+            label="밝기"
+          />
+          <ColorSlider
+            key={`${pageId}:contrast`}
+            pageId={pageId}
+            field="contrast"
+            label="대비"
+          />
           <button
             onClick={() =>
               update({
-                rotation: ((edit.rotation + 270) % 360) as PageEdit['rotation'],
+                invert: false,
+                tone: 'original',
+                brightness: 0,
+                contrast: 0,
               })
             }
           >
-            왼쪽 90°
+            색상 복원
           </button>
           <button
-            onClick={() =>
-              update({
-                rotation: ((edit.rotation + 90) % 360) as PageEdit['rotation'],
-              })
-            }
+            onClick={() => update({ ...DEFAULT_EDIT, masks: edit.masks })}
           >
-            오른쪽 90°
+            전체 편집 복원
           </button>
-          <button
-            onClick={() =>
-              update({
-                rotation: ((edit.rotation + 180) % 360) as PageEdit['rotation'],
-              })
-            }
-          >
-            180° 회전
-          </button>
-          <button onClick={() => update({ rotation: 0 })}>각도 복원</button>
-          <button
-            aria-pressed={edit.flipX}
-            onClick={() => update({ flipX: !edit.flipX })}
-          >
-            좌우 반전
-          </button>
-          <button
-            aria-pressed={edit.flipY}
-            onClick={() => update({ flipY: !edit.flipY })}
-          >
-            상하 반전
-          </button>
-        </div>
-        {Boolean(history?.past.length) && (
-          <button onClick={() => useEditStore.getState().undo(pageId)}>
-            실행 취소
-          </button>
-        )}
-        {Boolean(history?.future.length) && (
-          <button onClick={() => useEditStore.getState().redo(pageId)}>
-            다시 실행
-          </button>
-        )}
-      </div>
-      <div className="color-toolbar" aria-label="이미지 색상 처리">
-        <button
-          aria-pressed={edit.invert}
-          onClick={() => update({ invert: !edit.invert })}
-        >
-          색상 반전
-        </button>
-        <label>
-          색상 모드{' '}
-          <select
-            aria-label="색상 모드"
-            value={edit.tone}
-            onChange={(event) =>
-              update({ tone: event.target.value as PageEdit['tone'] })
-            }
-          >
-            <option value="original">원본 색상</option>
-            <option value="grayscale">Grayscale</option>
-            <option value="binary">흑백 (임계값 128)</option>
-          </select>
-        </label>
-        <ColorSlider
-          key={`${pageId}:brightness`}
-          pageId={pageId}
-          field="brightness"
-          label="밝기"
-        />
-        <ColorSlider
-          key={`${pageId}:contrast`}
-          pageId={pageId}
-          field="contrast"
-          label="대비"
-        />
-        <button
-          onClick={() =>
-            update({
-              invert: false,
-              tone: 'original',
-              brightness: 0,
-              contrast: 0,
-            })
-          }
-        >
-          색상 복원
-        </button>
-        <button onClick={() => update({ ...DEFAULT_EDIT, masks: edit.masks })}>
-          전체 편집 복원
-        </button>
-      </div>
+        </div>,
+        document.getElementById('adjustment-color')!,
+      )}
     </>
   );
 }

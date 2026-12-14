@@ -3,6 +3,7 @@ import { editGeometry } from '../geometry/coordinateTransform';
 import { apply } from '../geometry/transformMatrix';
 import { transformPixels } from '../image/colorTransform';
 import { validateMask } from '../masking/MaskEngine';
+import { rasterMaskBounds } from '../masking/rasterMaskBounds';
 import type { PageEdit } from '../../stores/editStore';
 import type { Size } from '../geometry/transformMatrix';
 
@@ -32,18 +33,11 @@ export function* composePixelSteps(
   }
   for (const region of edit.masks) {
     const mask = validateMask(region, bounds);
-    const sx = source.width / bounds.width,
-      sy = source.height / bounds.height;
-    const x0 = Math.max(0, Math.floor(mask.x * sx) - 1),
-      y0 = Math.max(0, Math.floor(mask.y * sy) - 1);
-    const x1 = Math.min(
-      source.width,
-      Math.ceil((mask.x + mask.width) * sx) + 1,
-    );
-    const y1 = Math.min(
-      source.height,
-      Math.ceil((mask.y + mask.height) * sy) + 1,
-    );
+    const rect = rasterMaskBounds(mask, bounds, source);
+    const x0 = rect.x,
+      y0 = rect.y,
+      x1 = rect.x + rect.width,
+      y1 = rect.y + rect.height;
     const rgb = [1, 3, 5].map((offset) =>
       parseInt(mask.fill.slice(offset, offset + 2), 16),
     );

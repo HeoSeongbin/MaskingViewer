@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { FileStack, X } from 'lucide-react';
+import { FileStack, X, Plus } from 'lucide-react';
 import { useDocumentStore } from '../../stores/documentStore';
 import { closeDocument } from '../../features/file-upload/documentActions';
 import { useRenderedPage } from '../../hooks/useRenderedPage';
@@ -76,7 +76,7 @@ function Thumbnail({
     </button>
   );
 }
-export function DocumentPanel() {
+export function DocumentPanel({ onOpen }: { onOpen?: () => void }) {
   const documents = useDocumentStore((state) => state.documents);
   const activeId = useDocumentStore((state) => state.activeId);
   const active = documents.find((doc) => doc.id === activeId);
@@ -93,6 +93,16 @@ export function DocumentPanel() {
       <div className="panel-title">
         <h2>문서</h2>
         <span className="count">{documents.length}</span>
+        {onOpen && (
+          <button
+            className="icon-button"
+            aria-label="파일 추가"
+            title="파일 추가"
+            onClick={onOpen}
+          >
+            <Plus size={15} />
+          </button>
+        )}
       </div>
       {!documents.length && (
         <div className="document-empty">
@@ -108,6 +118,7 @@ export function DocumentPanel() {
               className={`file-select ${activeId === doc.id ? 'selected' : ''}`}
               onClick={() => useDocumentStore.getState().select(doc.id)}
               aria-pressed={activeId === doc.id}
+              title={doc.name}
             >
               <strong>{doc.name}</strong>
               <small>

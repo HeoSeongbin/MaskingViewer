@@ -31,14 +31,8 @@ async function screenPoint(
     rect = (await stage.boundingBox())!;
   const rotation = Number(await stage.getAttribute('data-rotation')) as
     0 | 90 | 180 | 270;
-  const flipX =
-    (await page
-      .getByRole('button', { name: '좌우 반전', exact: true })
-      .getAttribute('aria-pressed')) === 'true';
-  const flipY =
-    (await page
-      .getByRole('button', { name: '상하 반전', exact: true })
-      .getAttribute('aria-pressed')) === 'true';
+  const flipX = (await stage.getAttribute('data-flip-x')) === 'true';
+  const flipY = (await stage.getAttribute('data-flip-y')) === 'true';
   const display = displayGeometry(
     { width, height },
     { rotation, flipX, flipY },
@@ -108,14 +102,17 @@ test('creates negative drags, moves, resizes and groups each gesture in history'
   await page.keyboard.press('Control+z');
   await fields(page, [20, 10, 40, 30]);
   await page.keyboard.press('Control+z');
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await expect(page.getByRole('button', { name: '마스킹 1 선택' })).toHaveCount(
     0,
   );
   await page.keyboard.press('Control+Shift+z');
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await page.getByRole('button', { name: '마스킹 1 선택' }).click();
   await fields(page, [20, 10, 40, 30]);
   await page.locator('.document-stage').focus();
   await page.keyboard.press('Delete');
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await expect(page.getByRole('button', { name: '마스킹 1 선택' })).toHaveCount(
     0,
   );
@@ -153,44 +150,57 @@ test('mask colors, hiding, properties, reset and clear preserve safety and origi
       }, point);
   };
   await expect.poll(sample).toEqual([0, 0, 0, 255]);
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await page.getByRole('button', { name: '흰색', exact: true }).click();
   await expect.poll(sample).toEqual([255, 255, 255, 255]);
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await page.getByLabel('마스킹 HEX', { exact: true }).fill('#336699');
   await page.getByLabel('마스킹 HEX', { exact: true }).press('Enter');
   await expect.poll(sample).toEqual([51, 102, 153, 255]);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '색상 반전', exact: true }).click();
   await expect.poll(sample).toEqual([51, 102, 153, 255]);
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await page
     .getByRole('button', { name: '마스킹 숨기기', exact: true })
     .click();
   await expect.poll(sample).toEqual([0, 255, 255, 255]);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '색상 복원', exact: true }).click();
   await expect.poll(sample).toEqual([255, 0, 0, 255]);
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await page.getByRole('button', { name: '마스킹 표시', exact: true }).click();
   await expect.poll(sample).toEqual([51, 102, 153, 255]);
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await page.getByLabel('마스킹 x', { exact: true }).fill('20');
   await page.getByLabel('마스킹 x', { exact: true }).press('Enter');
   await fields(page, [20, 10, 30, 15]);
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await page.getByLabel('마스킹 width', { exact: true }).fill('999');
   await page.getByLabel('마스킹 width', { exact: true }).press('Enter');
   await expect(page.getByRole('alert')).toContainText('페이지 안');
   await fields(page, [20, 10, 30, 15]);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page
     .getByRole('button', { name: '전체 편집 복원', exact: true })
     .click();
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await expect(
     page.getByRole('button', { name: '마스킹 1 선택' }),
   ).toBeVisible();
   await expect(
     page.getByRole('complementary', { name: '속성 패널' }),
   ).toContainText('원본은 유지되며 다운로드 시 새 픽셀로 마스킹을 적용합니다');
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await page
     .getByRole('button', { name: '현재 페이지 마스킹 전체 삭제', exact: true })
     .click();
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await expect(page.getByRole('button', { name: '마스킹 1 선택' })).toHaveCount(
     0,
   );
   await page.keyboard.press('Control+z');
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await expect(
     page.getByRole('button', { name: '마스킹 1 선택' }),
   ).toBeVisible();
@@ -199,8 +209,11 @@ test('creates masks after rotation, flips, zoom and pan without changing origina
   page,
 }) => {
   await open(page);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '오른쪽 90°' }).click();
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '좌우 반전', exact: true }).click();
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '상하 반전', exact: true }).click();
   await page.getByLabel('확대 비율').fill('400');
   await page.getByLabel('확대 비율').press('Enter');
@@ -220,9 +233,11 @@ test('creates masks after rotation, flips, zoom and pan without changing origina
     await screenPoint(page, 45, 35),
   );
   await fields(page, [15, 12, 30, 23]);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '각도 복원' }).click();
   await page.getByRole('button', { name: '100%', exact: true }).click();
   await fields(page, [15, 12, 30, 23]);
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await page.getByRole('button', { name: '마스킹 1 선택' }).click();
   const selected = await screenPoint(page, 30, 23);
   await drag(page, selected, await screenPoint(page, 40, 28));
@@ -247,10 +262,12 @@ test('PDF and TIFF preserve masks per page and file and cancel unfinished gestur
       scale: 'css',
     });
   await page.getByRole('button', { name: '다음 페이지' }).click();
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await expect(page.getByRole('button', { name: '마스킹 1 선택' })).toHaveCount(
     0,
   );
   await page.getByRole('button', { name: '1페이지 선택' }).click();
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await expect(
     page.getByRole('button', { name: '마스킹 1 선택' }),
   ).toBeVisible();
@@ -259,6 +276,7 @@ test('PDF and TIFF preserve masks per page and file and cancel unfinished gestur
     'aria-busy',
     'false',
   );
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '오른쪽 90°' }).click();
   await page
     .getByRole('button', { name: '사각형 마스킹', exact: true })
@@ -270,6 +288,7 @@ test('PDF and TIFF preserve masks per page and file and cancel unfinished gestur
   );
   await fields(page, [20, 30, 90, 50]);
   await open(page, 'pages-8.tif');
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await expect(page.getByRole('button', { name: '마스킹 1 선택' })).toHaveCount(
     0,
   );
@@ -283,6 +302,7 @@ test('PDF and TIFF preserve masks per page and file and cancel unfinished gestur
   await page.mouse.move(end.x, end.y);
   await page.keyboard.press('Escape');
   await page.mouse.up();
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await expect(page.getByRole('button', { name: '마스킹 1 선택' })).toHaveCount(
     0,
   );
@@ -291,9 +311,11 @@ test('PDF and TIFF preserve masks per page and file and cancel unfinished gestur
   await page.getByRole('button', { name: /pages.pdf PDF/ }).click();
   await fields(page, [20, 30, 90, 50]);
   await page.getByRole('button', { name: '1페이지 선택' }).click();
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await page.getByRole('button', { name: '마스킹 1 선택' }).click();
   await fields(page, [40, 50, 120, 90]);
   await page.getByRole('button', { name: 'pages.pdf 닫기' }).click();
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await page.getByRole('button', { name: '마스킹 1 선택' }).click();
   await fields(page, [3, 3, 27, 17]);
 });
@@ -320,10 +342,13 @@ test('bounds clamp, crossing resize, cancel and mobile fields do not lose mask d
     await screenPoint(page, 90, 50),
   );
   await fields(page, [90, 50, 10, 10]);
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await page.getByLabel('마스킹 x', { exact: true }).fill('89.1234567');
   await page.getByLabel('마스킹 x', { exact: true }).press('Enter');
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await page.getByLabel('마스킹 x', { exact: true }).focus();
   await page.getByLabel('마스킹 x', { exact: true }).press('Tab');
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await expect(page.getByLabel('마스킹 x', { exact: true })).toHaveValue(
     '89.1234567',
   );
@@ -339,16 +364,19 @@ test('bounds clamp, crossing resize, cancel and mobile fields do not lose mask d
     .locator('.document-stage')
     .dispatchEvent('pointercancel', { pointerId: 1 });
   await page.mouse.up();
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await expect(page.getByRole('button', { name: '마스킹 2 선택' })).toHaveCount(
     0,
   );
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await expect(page.getByLabel('마스킹 HEX', { exact: true })).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await expect(
     page.getByRole('button', { name: '마스킹 1 선택' }),
   ).toBeVisible();

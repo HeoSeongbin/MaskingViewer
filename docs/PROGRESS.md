@@ -1,6 +1,61 @@
 # 개발 진행 상태
 
-최종 갱신: 2026-10-14 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md.
+최종 갱신: 2026-12-14 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
+
+## 현재 작업 — UI/UX 리디자인
+
+- 브랜치: `re-design`, 기준 `c1c501a`. 시작 시 main 작업 트리는 깨끗했다. 원격 push/운영 배포는 수행하지 않는다.
+- 후속 사용자 요청에 따라 검증한 리디자인 변경을 로컬 커밋으로 보관한다. 푸시는 나중에 별도 요청 시 진행한다.
+- Redesign Phase 1 완료: 기존 문서·UI·CSS·테마·저장소·좌표·캐시/Worker·출력·테스트/Pages 분석. 변경 전 타입/ESLint/build/Vitest 164개/Edge E2E 34개 통과. Chromium은 실행 파일 부재로 34개 모두 시작 실패했고 앱 기능 실패와 구분한다. 변경 전 별도 화면 캡처는 생성하지 못했으며 기존 release 화면을 과거 UI 참고로 보존한다.
+- 기존 구현 완료: 지원 범위 내 이미지/PDF/TIFF 입력, 다중 페이지, 회전/반전/색상/마스킹/이력, 새 픽셀 출력·결과 검증, Worker/LRU/취소, Light/Dark. 부분 지원: GIF 첫 프레임, 제한된 TIFF codec/픽셀/메모리, bounded Worker fallback. 미구현: 암호 PDF 입력, BigTIFF/tile/16bit 등 기존 확장 범위. 검증 불가/미검증: Firefox/Safari·실제 터치/스크린리더·전체 native/GPU 메모리. 이번 작업에서 범위를 확대하지 않는다.
+- Redesign Phase 1–7 로컬 범위 완료: 블루/뉴트럴 토큰·평면 패널, 헤더/세로 도구/접이식 탐색·Inspector/하단 배율·페이지·해상도, 마스킹·보정·문서 탭, 편집/결과/분할 보기, 접근 가능한 분할 handle, 출력 경계 계산 공유. 아래 검증 범위와 알려진 제약을 기준으로 한다.
+- 중간 검사: 새 레이아웃 문서/최적화 E2E 15개 통과(접근성·120페이지·리소스 포함). 전체 기존 검사 33개 통과/1개 실패: 테스트에 추가한 탭 클릭이 좌표 입력 blur 검증을 두 번 발생시켰다. Enter 전에 불필요한 탭 클릭을 제거했고 해당 마스킹 검사 5개 재통과. 새 단위 테스트 포함 167개 통과. Memo 의존성 lint 경고는 안정적인 빈 페이지 상수로 수정하고 ESLint를 다시 통과했다. 실패 실행은 성공 결과에 포함하지 않는다.
+
+### Redesign 단계별 작업 기록
+
+| 단계            | 작업 및 파일                                                                                              | 결정·영향·검증                                                                                                                                   |
+| --------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1 분석          | UI_REDESIGN.md 보관, 기존 문서/구현/테스트/Pages 분석                                                     | 새 브랜치·기존 상태 보존. 위 기준 검증 결과와 미지원 범위 참조                                                                                   |
+| 2 디자인 시스템 | src/app/styles.css 정리                                                                                   | 평면 패널·뉴트럴/블루·공통 토큰. 외부 폰트/새 패키지 없음. Light/Dark와 axe 검사                                                                 |
+| 3 레이아웃      | App.tsx, WorkspaceLayout.tsx                                                                              | 헤더/세로 도구/탐색/Viewer/Inspector/상태줄. 패널 접기와 내부 스크롤, 2560×1440·1920×1080·1600×900·1366×768·1280×720·390×844 검사                |
+| 4 기능 재배치   | DocumentPanel.tsx, PropertiesPanel.tsx, EditToolbar.tsx                                                   | 파일 추가·목록·페이지, 마스킹/보정/정보 탭, 페이지/배율/해상도·마스킹 수. 기존 상태·이력·슬라이더 commit 재사용. 원래 34 E2E를 새 탭 경로로 수행 |
+| 5 비교          | DocumentViewer.tsx, SplitHandle.tsx, workspaceStore.ts, useMaskGesture.ts, rasterMaskBounds.ts, pixels.ts | 한 이미지·동일 변환·마스킹 clip. 숨김과 독립된 결과 표시·직접 수정 차단. 출력 경계 계산만 공통화, Export 정책 유지. 새 단위 3개 및 E2E 4개       |
+| 6 UX            | 위 UI 파일, docs/screenshots/redesign                                                                     | Focus/Tooltip, 탭 방향키, 슬라이더 포인터/키보드, 결과/오류/로딩/빈 화면·테마·반응형·긴 파일명 캡처. 실제 캡처의 정렬·가독성·스크롤을 시각 확인  |
+| 7 회귀·문서화   | README.md, ARCHITECTURE.md, DECISIONS.md, PROGRESS.md, e2e, performance/redesign                          | 타입/ESLint/build/단위 및 Edge/Chromium 전체 검사·성능 표본 확인. 아래 최종 결과 참조. 원격 CI/배포는 수행하지 않음                              |
+
+### 변경 파일과 기존 기능 영향
+
+- 신규: UI_REDESIGN.md; src/components/viewer/SplitHandle.tsx; src/core/masking/rasterMaskBounds.ts; src/tests/presentation.test.tsx; e2e/redesign.spec.ts; docs/screenshots/redesign/_.png; docs/performance/redesign/_.json.
+- 수정: README.md; docs/ARCHITECTURE.md, DECISIONS.md, PROGRESS.md; src/app/App.tsx, styles.css; src/components/layout/WorkspaceLayout.tsx, sidebar/DocumentPanel.tsx, sidebar/PropertiesPanel.tsx, toolbar/EditToolbar.tsx, viewer/DocumentViewer.tsx; src/stores/workspaceStore.ts; src/hooks/useMaskGesture.ts; src/core/export/pixels.ts; e2e/documents.spec.ts, editing.spec.ts, masking.spec.ts, export.spec.ts, release.spec.ts.
+- 유지: PROJECT.md/AGENTS.md, package.json/lock, Geometry 엔진, Adapter/Loader/캐시 정책, 최종 인코더·출력 검증·다운로드 파일명/페이지 순서, Pages workflow. 지원 형식과 메모리 한도를 축소하지 않았다.
+- 화면은 긴 상단 편집/색상 도구에서 세로 도구·Inspector 탭·하단 제어로 이동했다. 원본 좌표/편집 데이터를 화면 크기에 맞추어 수정하지 않는다. 패널·테마 변경 뒤 값 유지와 실제 파일 픽셀·PDF 구조를 검사한다.
+
+### 발견한 문제와 해결
+
+- Chromium 실행 파일 부재: 앱 수정 전 환경 문제였다. Playwright에 맞는 Chromium을 설치하고 교차 브라우저 검사를 수행했다.
+- 슬라이더의 nested-interactive 접근성 위반: 포커스 가능한 img 안의 조작 요소가 원인이었다. Viewer를 인터랙티브 region으로 노출해 규칙 제외 없이 재검증했다.
+- TIFF 캡처가 이전 파일 준비 상태를 읽는 문제: 새 파일명과 렌더링 완료를 함께 기다리고 썸네일 생성 후 캡처한다.
+- 비교 pan 검사의 작은 이미지: 기존 경계 정책은 이미지 전체가 들어오면 pan을 0으로 제한한다. 테스트를 800%/좁은 stage에서 실행해 실제 이동을 확인하며 경계 정책을 완화하지 않았다. 비교 시 마스킹 입력 분기를 통과하지 않도록 해 읽기 전용 이동을 분리했다.
+- 긴 파일명과 하단 정보: 가로 overflow 검사만으로는 페이지/배율 제어가 눌려 줄바꿈되는 문제를 잡지 못했다. 실제 캡처에서 발견해 텍스트는 flex basis 0/말줄임, 제어는 shrink 방지로 분리하고 상태줄 높이 ≤42px 검사와 최종 시각 확인을 추가했다. 실제 해상도·마스킹 개수도 표시한다.
+
+### Redesign 최종 검증 (2026-12-14)
+
+- 의존성: npm ls --depth=0 정상. package.json/lock 및 설치 의존성 변경 없음. 이번 작업에서 npm ci를 새로 실행했다고 주장하지 않는다.
+- TypeScript, ESLint(경고 0), Prettier, git diff --check 및 /MaskingViewer/ production build 통과. 단위/컴포넌트 테스트 14파일 167개 통과.
+- 전체 production E2E: Edge 38개(2.4분), Chromium 38개(2.0분) 통과. 이후 마지막 긴 파일명 상태줄 CSS 보완은 새 빌드에서 영향받는 redesign 4개를 Edge 4개(30.2초)/Chromium 4개(23.9초) 추가 재검증했다. 최종 CSS 뒤 전체 38개를 다시 실행한 것으로 계산하지 않는다.
+- 신규 4개는 실제 PNG 전체 픽셀의 모드별 동일성, 숨김 영역 결과 적용, 분할 0/25/50/75/100%, 포인터/키보드, 편집 차단/Delete·Undo/Redo 유지, Worker 추가 생성 없음, 외부 HTTP 쓰기 없음, 90°/반전/색상/200%·800%/pan, 파일·페이지 격리, 패널·테마·탭·초기화 확인, 6개 viewport·긴 파일명, PDF Worker 로딩 UI를 검사한다. 관련 흐름의 pageerror/console.error 및 axe 규칙 위반을 확인했다.
+- 기존 34개는 raster 입력/손상/위장/Drag & Drop, PDF/TIFF codec과 초기 회전, HiDPI 복합좌표/음수 드래그/경계/resize/이력, PNG/JPEG/ZIP/PDF/TIFF 재개방과 실제 픽셀, PDF 검색 텍스트/주석/첨부/숨김 구조 제거, 검증 실패 차단/취소/Worker fallback·리소스 회수를 유지한다. 픽셀·구조 기대값을 완화하지 않았다.
+- 화면 19개: empty/edit/split Light·Dark/result/보정/정보/export/TIFF/로딩/오류/패널 접기/6개 viewport/긴 파일명. 합성 fixture만 사용했고 실제 내용을 시각 검토했다. 이전 release 캡처는 과거 UI 자료이며 변경 직전 새 기준 캡처는 아니다.
+- 성능 표본: docs/performance/redesign/chromium.json, msedge.json. 120페이지 PDF/TIFF 전체 출력·페이지 재확인과 400만 픽셀 PNG·8회 열기/닫기 후 GC heap 증가 <32MiB 검사 통과. Chromium PDF 23.971초/TIFF 1.984초, Edge PDF 24.848초/TIFF 2.062초. JS heap baseline→관찰 peak→final: Chromium 1,654,028→9,272,708→6,690,052bytes, Edge 1,742,092→11,491,488→6,774,684bytes. native/Canvas/GPU/전체 Worker 및 전체 순간 peak는 포함하지 않는다. 과거 표본과 환경/실행 부하가 다르므로 성능 개선 비율이나 보편 보장을 주장하지 않는다.
+- 비교 중 추가 결과 비트맵/디코딩/인코딩 없음. 기존 캐시/예산/순차 처리·해제 정책 유지. 기본 앱 chunk 257.31→263.38KB, Viewer 340.57→346.22KB, 픽셀 Worker 4.31→4.41KB(동일 로컬 빌드 기준)로 변경되었다.
+- 4173 로컬 preview를 새 production build로 실행했다. 커밋·push·원격 CI·운영 배포는 수행하지 않았다. main 커밋과 기존 Pages workflow는 유지한다.
+
+### 알려진 제약과 다음 우선순위
+
+- 이번 작업은 로컬 `re-design` 변경이다. 커밋·push·원격 Actions·실제 Pages 배포 검증은 수행하지 않는다. main 공개 릴리스의 과거 검증과 혼동하지 않는다.
+- PDF 결과 미리보기는 150 DPI 경계 기준이며 300 DPI/JPEG 파일과 모든 픽셀이 같다는 의미가 아니다. 실제 출력 검증 정책은 유지한다.
+- Firefox/Safari, 실제 터치/스크린리더와 전체 native/Canvas/GPU/Worker 메모리는 여전히 미검증이다. 사용자는 자신의 브라우저와 대표 문서로 파일 열기→보정→마스킹→비교→내보내기→재열기를 확인할 수 있다.
+- 다음 우선순위: 디자인 사용자 검토, 요청 시 re-design 커밋/PR 검증. 기존 입력 확장 범위나 백엔드를 이번 작업에 추가하지 않는다.
 
 ## 프로젝트 시작 상태 및 현재 범위
 
