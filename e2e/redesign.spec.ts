@@ -181,6 +181,9 @@ test('split clips one aligned page, preserves hidden masks and history, and leav
   }
   await slider.press('Home');
   await expect(page.getByLabel('마스킹 width', { exact: true })).toBeDisabled();
+  await expect(
+    page.getByRole('button', { name: '마스킹 1 삭제', exact: true }),
+  ).toBeDisabled();
   await page.locator('.document-stage').focus();
   await page.keyboard.press('Delete');
   await page.getByRole('button', { name: '결과 보기', exact: true }).click();
@@ -236,6 +239,22 @@ test('professional workspace stays usable across themes, panels, inspector tabs 
     { width: 440, height: 620 },
   );
   await page.getByRole('button', { name: '선택', exact: true }).click();
+  const selectedYBeforeRemoval = await page
+    .getByLabel('마스킹 y', { exact: true })
+    .inputValue();
+  await page
+    .getByRole('button', { name: '마스킹 1 삭제', exact: true })
+    .click();
+  await expect(page.getByLabel('마스킹 y', { exact: true })).toHaveValue(
+    selectedYBeforeRemoval,
+  );
+  await expect(
+    page.getByRole('button', { name: '마스킹 3 선택', exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole('button', { name: '실행 취소', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: '마스킹 3 선택', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
   page.once('dialog', (dialog) => dialog.dismiss());
   await page
     .getByRole('button', { name: '현재 페이지 마스킹 초기화', exact: true })

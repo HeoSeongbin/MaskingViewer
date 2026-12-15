@@ -1,8 +1,39 @@
 # 개발 진행 상태
 
-최종 갱신: 2026-12-14 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
+최종 갱신: 2026-12-15 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
 
-## 현재 작업 — UI/UX 리디자인
+## 현재 작업 — Redesign Phase 2: 디자인 시스템 개선 완료 (2026-12-15)
+
+- 후속 사용자 요청에 따라 Phase 2와 앞선 미커밋 목록 보완을 `re-design` 브랜치의 로컬 커밋으로 보관한다. `main` 변경과 원격 push/배포는 하지 않는다.
+
+- 사용자 재지정에 따라 이번 순차 진행 범위는 Phase 2다. Phase 1의 문서/현재 구현 분석과 기존 변경을 보존하고, Phase 3 레이아웃 재구성이나 후속 호환성 작업을 새로 시작하지 않는다. 아래 이전 구현의 Phase 1–7 기록은 과거 작업 이력이며 이번 진행 단계와 구분한다.
+- 구현: 색상/간격/글자 크기·굵기/버튼·입력 높이/아이콘/포커스/비활성/팝업 토큰 통합. Light/Dark의 배경·본문·강조색·주요 버튼 전경색을 함께 관리한다. Dark의 native select/스크롤바 등에는 color-scheme을 적용한다. 파일 선택 hover, 입력 경계, 키보드 포커스와 비활성 상태도 정리했다.
+- Typography: 본문·입력 13px, 제목 14px, 보조 11–12px, 숫자 tabular-nums. 주요 버튼 36px/일반 제어 32px/하단 compact 제어 26px. 아이콘 기본 18px·작은 행 버튼 14px·stroke 1.75, 모서리 4px/팝업 6px. 외부 폰트·새 패키지 없음.
+- 범위: CSS 표현과 검사만 변경하며 현재 화면 구조·파일 처리·마스킹·Undo/Redo·좌표·출력·테마 상태 정책은 유지한다. 기존 미커밋 목록 보완을 임의로 삭제하지 않는다. 커밋·push·실제 배포 없음.
+- 검사 추가: e2e/design-system.spec.ts에서 두 테마의 주요/hover 버튼 텍스트 대비 ≥4.5, 입력 경계 대비 ≥3, 실제 Tab 포커스, 기본/비활성 상태 및 axe 규칙을 검사한다. 캡처는 docs/screenshots/phase-2-design-system/light.png, dark.png에 보관한다. 최종 타입/ESLint/Prettier/production build와 단위 170개, Chromium 전체 40개(2.1분)/Edge 전체 40개(2.2분)가 모두 통과했다.
+- 중간 검사: 타입/ESLint/build/단위 170개 통과. 첫 관련 Chromium 11개 검사에서 10개 통과/1개 실패했다. 실패는 목록 삭제 불변성 검사에서 `356`과 `356.00000000000006`을 문자열로 비교한 문제였다. 좌표를 반올림하거나 허용 오차를 늘리지 않고 삭제 전후 입력값이 정확히 같은지 비교하도록 바꿨다. 최종 재실행 결과를 별도로 기록한다.
+- 범위를 잘못 해석해 시작했던 Firefox 탐색은 중단했다. 당시 21개 통과/좌표 관련 3개 실패/14개 미실행이었다(예: 기대 y=10, 관찰 9.75). 성공으로 처리하지 않는다. 그 과정의 playwright.config.ts와 optimization.spec.ts 변경은 정확히 되돌렸고 Phase 2에 Firefox 지원을 추가하지 않았다. 이 문제는 별도 호환성 단계에서 확인해야 한다.
+- Phase 2 변경 파일: src/app/styles.css; e2e/design-system.spec.ts(신규), e2e/redesign.spec.ts의 삭제 전후 값 비교; 위 캡처 2개; README.md, docs/PROGRESS.md, docs/DECISIONS.md. PROJECT.md/AGENTS.md/UI_REDESIGN.md 및 런타임 의존성/배포 설정은 유지한다.
+- 최종 브라우저/영향 확인: 새 대비·포커스·비활성 검사 2개와 기존 38개 회귀를 양쪽 브라우저에서 모두 통과했다. 기존 좌표·Undo/Redo·PDF/TIFF/PNG/JPEG/ZIP 출력 픽셀·PDF 원본 객체 제거, 대용량/Worker/자원 검사 기준은 유지한다. Light/Dark 캡처 2개를 직접 열어 제어 정렬·글자 가독성·native 테마·Hover/포커스·문서 이미지 색상 유지 상태를 확인했다.
+- 기존 런타임·배포 의존성 및 core/adapters/workers 변경 없음. CSS 토큰 통합에 따라 표시 높이/폰트는 바뀌지만 원본 좌표와 문서 데이터는 직접 변경하지 않는다. Phase 2 변경은 로컬 re-design의 미커밋 작업이며 push/운영 배포하지 않았다. 이후 단계에서 레이아웃을 새로 개선할 때도 현재 기능을 재작성하지 않는다.
+- 다음 단계: Redesign Phase 3 — 전체 레이아웃 재구성. 이번 Phase 2 작업에서는 Phase 3 이후 새 작업을 진행하지 않았다.
+
+## 이전 보완 기록 — 마스킹 목록 사용성 (2026-12-15)
+
+- 기준: 로컬 `re-design` 커밋 `496df03`, 시작 시 작업 트리 깨끗함. 기존 Redesign Phase 1–7 구현을 재사용하며 중복 구축하지 않는다. `main`·원격·운영 배포 변경 없음. 아래 2026-12-14 기록은 최초 구현 당시의 결과다.
+- Phase 1: PROJECT/AGENTS/UI_REDESIGN/진행·결정 기록, 현재 소스와 의존성을 대조했다. 기준 타입/ESLint/build/단위 167개, Chromium redesign 4개 통과. 이전 단계의 미지원 형식·Firefox/Safari·전체 native 메모리 제약은 그대로 유지한다.
+- Phase 2–3: 블루/뉴트럴 Light·Dark 토큰, 평면 패널, 세로 도구, 접이식 패널과 상태줄 구조를 유지한다. 기본 디자인을 다시 교체하지 않는다.
+- Phase 4: MaskPanel의 순서를 목록→선택 영역 속성→색상/표시로 개선했다. 목록 각 행에서 바로 삭제하며 기존 선택 영역 삭제 버튼과 같은 update 경로를 사용한다. 다른 영역 삭제 시 선택을 유지하고, 선택 영역 삭제 시에만 선택을 해제한다. 모든 삭제는 기존 Undo/Redo 대상이다.
+- Phase 5: 기존 단일 이미지·공유 affine 변환·마스킹 clip, 숨김과 독립적인 결과, 읽기 전용 마스킹 속성/삭제 차단을 유지한다. 좌표·출력·캐시·Worker·지원 한도와 의존성 변경 없음.
+- Phase 6–7: 단위 3개 및 실제 브라우저의 행 삭제·선택 유지·Undo 복원·비교 모드 삭제 차단 검증을 보강했다. Light/Dark·반응형·접근성·파일 출력 전체 회귀와 실제 캡처 검토를 완료했다. Chromium/Edge 각각 38개 통과했으며 실패한 타입 검사 이후 정상 재검증 결과만 완료로 기록한다.
+- 변경 파일: src/components/masking/MaskPanel.tsx, src/app/styles.css, src/tests/MaskPanel.test.tsx(신규), e2e/redesign.spec.ts 및 실제 화면·프로젝트 문서. 새 패키지를 추가하지 않았다. 이번 추가 변경은 미커밋이며 push/배포하지 않는다.
+- 중간 오류: 신규 컴포넌트 검사에 Playwright의 exact 옵션을 Testing Library getByRole에 사용해 타입 오류가 발생했다. 해당 옵션을 제거해 타입 검사를 다시 통과했다. 실패 실행을 성공으로 보고하지 않는다.
+- 최종 검증: TypeScript/ESLint/Prettier/git diff --check 및 /MaskingViewer/ production build 통과. Vitest 15파일 170개, Chromium 전체 38개(2.0분), Edge 전체 38개(2.2분) 통과. 전체 suite에는 기존 파일 출력·픽셀 재디코딩·PDF 민감 객체 제거·HiDPI 좌표·120페이지 PDF/TIFF 및 400만 픽셀/8회 닫기·자원 회수 검사가 포함된다. 별도 integration 스크립트는 없으며 컴포넌트는 Vitest, 실제 파일 흐름은 Playwright에서 검사한다.
+- 브라우저 검토: 생성 fixture로 화면 19개를 재촬영했다. 편집 Light·분할 Dark·모바일·내보내기 화면을 직접 열어 목록 우선 배치, 행 아이콘 정렬, 속성/색상 접근과 잘림 여부를 검토했다. 나머지 데스크톱 해상도·빈 화면·로딩·오류·긴 파일명은 자동 UI 검사에 포함했다. 새 행 삭제는 기존 좌표와 출력 파이프라인을 변경하지 않으며 비교/결과에서 차단된다.
+- 성능·범위: 새 비트맵/Worker/디코딩 경로 없이 UI 행 버튼만 추가했다. 이번 전체 E2E의 기존 메모리/반응성 관문은 통과했으나 이전 날짜 JSON을 새 측정값으로 바꾸어 보고하지 않는다. 전체 native/Canvas/GPU/Worker 메모리와 1,000영역 DOM 성능의 새 실측은 하지 않았다. PDF 150 DPI 미리보기/출력 차이, 기존 미지원 입력·브라우저 제약은 유지한다.
+- 다음 확인: 대표 문서로 파일 열기→영역 선택/행 삭제→Undo→비교→내보내기→결과 재열기와 UI 배치를 사용자 환경에서 검토한다. 신규 수정의 커밋이나 원격 push/운영 배포는 별도 요청 시 진행한다.
+
+## 이전 구현 기록 — UI/UX 리디자인
 
 - 브랜치: `re-design`, 기준 `c1c501a`. 시작 시 main 작업 트리는 깨끗했다. 원격 push/운영 배포는 수행하지 않는다.
 - 후속 사용자 요청에 따라 검증한 리디자인 변경을 로컬 커밋으로 보관한다. 푸시는 나중에 별도 요청 시 진행한다.

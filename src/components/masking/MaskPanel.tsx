@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Trash2 } from 'lucide-react';
 import { DEFAULT_EDIT, useEditStore } from '../../stores/editStore';
 import type { Size } from '../../core/geometry/transformMatrix';
 import {
@@ -19,6 +20,13 @@ export function MaskPanel({
   const fill = useEditStore((state) => state.maskFill);
   const [error, setError] = useState('');
   const selected = edit.masks.find((mask) => mask.id === selectedId);
+  const removeMask = (id: string) => {
+    const state = useEditStore.getState();
+    state.update(pageId, {
+      masks: edit.masks.filter((mask) => mask.id !== id),
+    });
+    if (selectedId === id) state.selectMask(pageId, null);
+  };
   const color = (value: string) => {
     const next = opaqueColor(value);
     setError('');
@@ -40,53 +48,34 @@ export function MaskPanel({
         편집 미리보기입니다. 원본은 유지되며 다운로드 시 새 픽셀로 마스킹을
         적용합니다.
       </p>
-      <div className="mask-actions">
-        <label>
-          HEX{' '}
-          <input
-            key={selected?.fill ?? fill}
-            aria-label="마스킹 HEX"
-            type="text"
-            maxLength={7}
-            defaultValue={selected?.fill ?? fill}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') event.currentTarget.blur();
-            }}
-            onBlur={(event) => {
-              try {
-                color(event.target.value);
-              } catch (reason) {
-                setError(
-                  reason instanceof Error ? reason.message : '색상 오류',
-                );
-                event.target.value = selected?.fill ?? fill;
-              }
-            }}
-          />
-        </label>
-        <label>
-          마스킹 색상{' '}
-          <input
-            type="color"
-            aria-label="마스킹 색상"
-            value={selected?.fill ?? fill}
-            onChange={(event) => color(event.target.value)}
-          />
-        </label>
-        <button onClick={() => color('#000000')}>검은색</button>
-        <button onClick={() => color('#ffffff')}>흰색</button>
-        <button
-          aria-pressed={!hidden}
-          onClick={() => useEditStore.getState().toggleMasks(pageId)}
-        >
-          {hidden ? '마스킹 표시' : '마스킹 숨기기'}
-        </button>
-      </div>
-      {hidden && (
-        <p className="muted">
-          마스킹을 숨긴 미리보기입니다. 영역 데이터는 유지됩니다.
-        </p>
-      )}
+      <ul className="mask-list" aria-label="마스킹 영역 목록">
+        {edit.masks.map((mask, index) => (
+          <li key={mask.id}>
+            <button
+              className="mask-select"
+              aria-label={`마스킹 ${index + 1} 선택`}
+              aria-pressed={mask.id === selectedId}
+              onClick={() => {
+                const state = useEditStore.getState();
+                state.selectMask(pageId, mask.id);
+                state.setTool('select');
+              }}
+            >
+              <span style={{ background: mask.fill }} className="mask-swatch" />
+              영역 {index + 1} · {mask.width.toFixed(1)} ×{' '}
+              {mask.height.toFixed(1)}
+            </button>
+            <button
+              className="mask-remove icon-button"
+              aria-label={`마스킹 ${index + 1} 삭제`}
+              title={`영역 ${index + 1} 삭제 · 실행 취소로 복원 가능`}
+              onClick={() => removeMask(mask.id)}
+            >
+              <Trash2 size={14} />
+            </button>
+          </li>
+        ))}
+      </ul>
       {selected && (
         <>
           <h4>선택한 영역 (원본 좌표)</h4>
@@ -134,38 +123,62 @@ export function MaskPanel({
           </div>
           <button
             className="text-button"
-            onClick={() => {
-              const state = useEditStore.getState();
-              state.update(pageId, {
-                masks: edit.masks.filter((mask) => mask.id !== selected.id),
-              });
-              state.selectMask(pageId, null);
-            }}
+            onClick={() => removeMask(selected.id)}
           >
             선택한 마스킹 삭제
           </button>
         </>
       )}
+      <h4>마스킹 색상 및 표시</h4>
+      <div className="mask-actions">
+        <label>
+          HEX{' '}
+          <input
+            key={selected?.fill ?? fill}
+            aria-label="마스킹 HEX"
+            type="text"
+            maxLength={7}
+            defaultValue={selected?.fill ?? fill}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') event.currentTarget.blur();
+            }}
+            onBlur={(event) => {
+              try {
+                color(event.target.value);
+              } catch (reason) {
+                setError(
+                  reason instanceof Error ? reason.message : '색상 오류',
+                );
+                event.target.value = selected?.fill ?? fill;
+              }
+            }}
+          />
+        </label>
+        <label>
+          마스킹 색상{' '}
+          <input
+            type="color"
+            aria-label="마스킹 색상"
+            value={selected?.fill ?? fill}
+            onChange={(event) => color(event.target.value)}
+          />
+        </label>
+        <button onClick={() => color('#000000')}>검은색</button>
+        <button onClick={() => color('#ffffff')}>흰색</button>
+        <button
+          aria-pressed={!hidden}
+          onClick={() => useEditStore.getState().toggleMasks(pageId)}
+        >
+          {hidden ? '마스킹 표시' : '마스킹 숨기기'}
+        </button>
+      </div>
+      {hidden && (
+        <p className="muted">
+          마스킹을 숨긴 미리보기입니다. 영역 데이터는 유지됩니다.
+        </p>
+      )}
       {error && <p role="alert">{error}</p>}
-      <ul className="mask-list">
-        {edit.masks.map((mask, index) => (
-          <li key={mask.id}>
-            <button
-              aria-label={`마스킹 ${index + 1} 선택`}
-              aria-pressed={mask.id === selectedId}
-              onClick={() => {
-                const state = useEditStore.getState();
-                state.selectMask(pageId, mask.id);
-                state.setTool('select');
-              }}
-            >
-              <span style={{ background: mask.fill }} className="mask-swatch" />
-              영역 {index + 1} · {mask.width.toFixed(1)} ×{' '}
-              {mask.height.toFixed(1)}
-            </button>
-          </li>
-        ))}
-      </ul>
+
       {edit.masks.length > 0 && (
         <button
           className="text-button"

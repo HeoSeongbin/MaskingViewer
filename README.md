@@ -22,6 +22,14 @@ React + TypeScript로 만든 브라우저 문서 편집·영구 마스킹 도구
 
 ### 작업 화면과 마스킹 전후 비교
 
+이번 순차 개선 범위는 **Redesign Phase 2 — 디자인 시스템**입니다. 기존 화면 구조와 기능을 유지하면서 Light/Dark의 색상·주요 버튼 전경색, 간격, 13px 본문/입력과 11–12px 보조 글자, 제어 높이, 아이콘, 포커스·Hover·비활성 상태를 공통 CSS 토큰으로 통합했습니다. 주요 버튼은 36px, 일반 제어는 32px이며 상태줄은 compact 크기를 유지합니다. Dark의 native 제어에도 테마를 적용하고 문서 이미지·마스킹 색상은 변경하지 않습니다.
+
+[Phase 2 Light 화면](docs/screenshots/phase-2-design-system/light.png) · [Phase 2 Dark 화면](docs/screenshots/phase-2-design-system/dark.png)에는 실제 Hover·키보드 포커스 상태가 포함되어 있습니다. 현재 요청에서 Phase 3 이후의 새 레이아웃 작업이나 Firefox 호환성 확장은 진행하지 않습니다. 단계별 상태와 검증 범위는 PROGRESS.md를 기준으로 합니다.
+
+Phase 2 검증은 타입·ESLint·Prettier·production build, 단위 **170개**, Chromium·Edge 전체 E2E **각 40개** 통과입니다. 새 검사는 주요 버튼·Hover 글자 대비 ≥4.5, 입력 경계 대비 ≥3, 키보드 포커스와 비활성 상태를 확인합니다. 다음 순차 단계는 **Redesign Phase 3 — 전체 레이아웃 재구성**이며, 커밋·push·운영 배포는 수행하지 않았습니다.
+
+마스킹 탭은 **영역 목록 → 선택 영역의 원본 좌표 속성 → 색상·표시 설정** 순서입니다. 목록 행의 휴지통 버튼으로 바로 삭제하고 Undo로 복원할 수 있습니다. 다른 영역을 삭제해도 현재 선택은 유지합니다. 결과·분할 비교에서는 이 삭제 버튼도 비활성화됩니다.
+
 헤더에는 파일 열기·Undo/Redo·비교·현재 페이지 마스킹 초기화·테마·다운로드를 배치합니다. 왼쪽 세로 도구에서 선택·사각형 마스킹·좌표 확인·손 도구·확대/축소·화면/너비 맞춤을 사용합니다. 파일과 페이지는 문서 탐색기에서, 마스킹 속성·회전/반전/색상·문서 정보는 오른쪽 Inspector의 세 탭에서 관리합니다. 하단에서 페이지 번호와 배율을 직접 입력하거나 배율 슬라이더를 조작합니다. 양쪽 패널을 접으면 Viewer가 남은 공간을 사용합니다.
 
 | 보기      | 동작                                                                                              |
@@ -195,6 +203,8 @@ PDF는 새 문서에 처리된 이미지밖에 넣지 않습니다. 원본 PDF �
 [Chromium](docs/performance/phase-6-chromium.json) / [Edge](docs/performance/phase-6-msedge.json) 표본은 120페이지 PDF/TIFF 전체 출력과 400만 픽셀 PNG, 8회 반복 닫기의 JS heap을 기록합니다. 강제 GC 후 heap 증가 32MiB 이하를 검사합니다. native/Canvas/GPU/전체 Worker 메모리와 전체 순간 peak를 포함하지 않는 표본이며 보편 성능 보장은 아닙니다. [실제 Linux CI 표본](docs/performance/phase-7-linux-ci.json)도 artifact에서 내려받아 보관했습니다.
 
 `re-design` 로컬 검증(2026-12-14)은 단위/컴포넌트 **167개**, 전체 E2E Chromium·Edge **각 38개** 통과입니다. 마지막 상태줄 CSS 보완 뒤 새 빌드에서 영향받는 비교·레이아웃 검사 **각 4개**도 다시 통과했습니다. 타입/ESLint/Prettier/production build를 검사했고 원격 CI·운영 배포는 수행하지 않았습니다. [Chromium](docs/performance/redesign/chromium.json) / [Edge](docs/performance/redesign/msedge.json)의 새 120페이지·400만 픽셀·반복 닫기 표본과 상세 범위는 PROGRESS.md에 기록합니다. 기존 메모리·지원 한도와 측정 제약은 그대로 적용합니다.
+
+2026-12-15의 Phase 2 이전 목록 보완에서는 마스킹 목록 우선 배치와 행별 삭제·선택 유지·Undo 복원·비교 모드 삭제 차단을 보강했습니다. 타입/ESLint/포맷/production build, 단위·컴포넌트 **170개**, Chromium·Edge 전체 E2E **각 38개**가 통과했습니다. 기존 좌표·출력·캐시·의존성은 유지했고 이번 추가 변경은 미커밋이며 원격 push/배포하지 않았습니다. 과거 성능 JSON은 해당 날짜의 표본으로 유지합니다.
 
 ## GitHub Pages와 공개 사이트 검증
 
