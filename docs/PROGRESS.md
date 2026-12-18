@@ -1,8 +1,18 @@
 # 개발 진행 상태
 
-최종 갱신: 2026-12-15 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
+최종 갱신: 2026-12-18 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
 
-## 현재 작업 — Redesign Phase 2: 디자인 시스템 개선 완료 (2026-12-15)
+## 현재 작업 — Redesign Phase 3: 전체 레이아웃 개선 완료 (2026-12-18)
+
+- 범위: 기존 Header/도구 레일/Explorer/Viewer/Inspector/Statusbar를 재사용한 레이아웃 개선. Phase 4 이후 기능은 이번 작업에서 시작하지 않는다. 작업 브랜치 `re-design`. 후속 사용자 요청에 따라 Phase 3 변경을 커밋하고 origin/re-design으로 push한다. main 병합과 실제 배포 작업은 범위에 포함하지 않는다.
+- 구현: 한 줄 데스크톱 헤더와 긴 파일명 title, CSS Grid 너비 변수 통합, 좁은 데스크톱의 자동 패널 접기, 수동 선택 우선 유지, 상단 패널 토글과 aria-controls, 모바일 sticky 도구 레일. 패널 DOM/portal과 원본 좌표·편집·이력·출력 엔진은 유지한다.
+- 검사: 신규 e2e/layout.spec.ts에서 2560×1440, 1920×1080, 1600×900, 1366×768, 1280×720, 1100×720, 900×720, 390×844의 자동 접기·페이지 overflow·헤더 높이·패널 스크롤 설정과 수동 선택 유지·Viewer 공간 회수를 검사한다. 기존 비교/마스킹 이동 검사는 900px에서 패널을 명시적으로 열어 원래 이동량과 좌표 기준을 유지한다.
+- 최종 검증: 타입/ESLint/Prettier/git diff --check 및 /MaskingViewer/ production build 통과. Vitest 15파일 170개, 관련 Chromium 5개, 전체 Chromium 41개(1.4분)와 Edge 41개 통과. 파일 열기·마스킹 원본 좌표·Undo/Redo·픽셀 재검증 출력·120페이지 PDF/TIFF·자원 회수 회귀 검사를 포함한다. 초기 Prettier 검사에서 CSS 줄바꿈 1건을 발견해 수정 후 전체 포맷 검사를 통과했다.
+- 실제 화면: docs/screenshots/phase-3-layout/에 8개 해상도와 Dark 화면을 촬영했다. 1280px Light, 900px 자동 접기, 390px 모바일, Dark 캡처를 직접 열어 헤더·중앙 공간·툴바 접근·속성 배치를 검토했다. 데스크톱 페이지 전체 스크롤 없이 패널 안에서 스크롤하며 모바일은 기존 세로 페이지 스크롤을 유지한다.
+- 알려진 제한: 모바일 터치 실기기·Safari·스크린리더 신규 검증 없음. 기존 Firefox 및 문서 포맷/미리보기 해상도 제약은 아래 이력을 유지한다. 패널 선택은 새로고침 시 초기화한다.
+- 다음 단계: Redesign Phase 4 기존 편집 기능 UI 재배치. 별도 요청 전 커밋·push·실제 배포하지 않는다.
+
+## 이전 작업 — Redesign Phase 2: 디자인 시스템 개선 완료 (2026-12-15)
 
 - 후속 사용자 요청에 따라 Phase 2와 앞선 미커밋 목록 보완을 `re-design` 브랜치의 로컬 커밋으로 보관한다. `main` 변경과 원격 push/배포는 하지 않는다.
 

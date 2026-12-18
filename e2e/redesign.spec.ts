@@ -426,6 +426,12 @@ test('comparison shares rotation, flips, color, zoom and pan, and isolates file/
   await page.getByLabel('확대 비율', { exact: true }).fill('800');
   await page.getByLabel('확대 비율', { exact: true }).press('Enter');
   await page.setViewportSize({ width: 900, height: 768 });
+  // Keep the image larger than the viewport for the pan regression.
+  for (const name of ['문서 패널 표시 전환', '속성 패널 표시 전환']) {
+    const toggle = page.getByRole('button', { name });
+    if ((await toggle.getAttribute('aria-expanded')) === 'false')
+      await toggle.click();
+  }
   const stage = page.locator('.document-stage');
   await expect(stage).toHaveAttribute('data-zoom', '8');
   await expect

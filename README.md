@@ -22,11 +22,15 @@ React + TypeScript로 만든 브라우저 문서 편집·영구 마스킹 도구
 
 ### 작업 화면과 마스킹 전후 비교
 
-이번 순차 개선 범위는 **Redesign Phase 2 — 디자인 시스템**입니다. 기존 화면 구조와 기능을 유지하면서 Light/Dark의 색상·주요 버튼 전경색, 간격, 13px 본문/입력과 11–12px 보조 글자, 제어 높이, 아이콘, 포커스·Hover·비활성 상태를 공통 CSS 토큰으로 통합했습니다. 주요 버튼은 36px, 일반 제어는 32px이며 상태줄은 compact 크기를 유지합니다. Dark의 native 제어에도 테마를 적용하고 문서 이미지·마스킹 색상은 변경하지 않습니다.
+Redesign Phase 2에서는 **디자인 시스템**을 개선했습니다. 기존 화면 구조와 기능을 유지하면서 Light/Dark의 색상·주요 버튼 전경색, 간격, 13px 본문/입력과 11–12px 보조 글자, 제어 높이, 아이콘, 포커스·Hover·비활성 상태를 공통 CSS 토큰으로 통합했습니다. 주요 버튼은 36px, 일반 제어는 32px이며 상태줄은 compact 크기를 유지합니다. Dark의 native 제어에도 테마를 적용하고 문서 이미지·마스킹 색상은 변경하지 않습니다.
 
-[Phase 2 Light 화면](docs/screenshots/phase-2-design-system/light.png) · [Phase 2 Dark 화면](docs/screenshots/phase-2-design-system/dark.png)에는 실제 Hover·키보드 포커스 상태가 포함되어 있습니다. 현재 요청에서 Phase 3 이후의 새 레이아웃 작업이나 Firefox 호환성 확장은 진행하지 않습니다. 단계별 상태와 검증 범위는 PROGRESS.md를 기준으로 합니다.
+[Phase 2 Light 화면](docs/screenshots/phase-2-design-system/light.png) · [Phase 2 Dark 화면](docs/screenshots/phase-2-design-system/dark.png)에는 실제 Hover·키보드 포커스 상태가 포함되어 있습니다. 해당 단계에서는 레이아웃과 문서 처리 기능을 유지했습니다. 단계별 상태와 검증 범위는 PROGRESS.md를 기준으로 합니다.
 
-Phase 2 검증은 타입·ESLint·Prettier·production build, 단위 **170개**, Chromium·Edge 전체 E2E **각 40개** 통과입니다. 새 검사는 주요 버튼·Hover 글자 대비 ≥4.5, 입력 경계 대비 ≥3, 키보드 포커스와 비활성 상태를 확인합니다. 다음 순차 단계는 **Redesign Phase 3 — 전체 레이아웃 재구성**이며, 커밋·push·운영 배포는 수행하지 않았습니다.
+Phase 2 검증은 타입·ESLint·Prettier·production build, 단위 **170개**, Chromium·Edge 전체 E2E **각 40개** 통과입니다. 새 검사는 주요 버튼·Hover 글자 대비 ≥4.5, 입력 경계 대비 ≥3, 키보드 포커스와 비활성 상태를 확인합니다. 이 결과는 Phase 2 당시의 검증 기록입니다.
+
+**Redesign Phase 3 — 전체 레이아웃**에서는 데스크톱 헤더를 한 줄로 정리하고 도구 레일 상단에 양쪽 패널 토글을 배치했습니다. 좁은 데스크톱에서는 1100px 이하에서 속성 패널, 900px 이하에서 문서 패널도 기본으로 접어 중앙 뷰어 공간을 확보합니다. 직접 선택한 패널 상태는 창 크기가 바뀌어도 유지되며 새로고침 시 초기화됩니다. 700px 이하에서는 기존 세로 배치와 패널 접근을 유지합니다. 문서 데이터·마스킹 좌표·Undo/Redo·출력 엔진은 변경하지 않았습니다.
+
+[Phase 3 데스크톱](docs/screenshots/phase-3-layout/1280.png) · [좁은 데스크톱](docs/screenshots/phase-3-layout/900.png) · [Dark](docs/screenshots/phase-3-layout/dark.png) · [모바일](docs/screenshots/phase-3-layout/390.png). 최종 검증 상태는 [PROGRESS](docs/PROGRESS.md), 반응형 패널 정책은 [DECISIONS](docs/DECISIONS.md)의 021을 참고하세요. 다음 순차 단계는 Phase 4이며 별도 요청 전 커밋·원격 push·운영 배포하지 않습니다.
 
 마스킹 탭은 **영역 목록 → 선택 영역의 원본 좌표 속성 → 색상·표시 설정** 순서입니다. 목록 행의 휴지통 버튼으로 바로 삭제하고 Undo로 복원할 수 있습니다. 다른 영역을 삭제해도 현재 선택은 유지합니다. 결과·분할 비교에서는 이 삭제 버튼도 비활성화됩니다.
 

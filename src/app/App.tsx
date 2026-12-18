@@ -90,7 +90,7 @@ export function App() {
               <span className="brand-icon">
                 <ScanLine size={23} />
               </span>
-              <div>
+              <div className="brand-copy">
                 <strong>
                   DocumentMask <span>Studio</span>
                 </strong>
@@ -180,7 +180,7 @@ export function App() {
         viewer={
           <>
             <div className="viewer-toolbar">
-              <span>{active?.name ?? '작업 공간'}</span>
+              <span title={active?.name}>{active?.name ?? '작업 공간'}</span>
               {active ? (
                 <div
                   className="view-modes"
