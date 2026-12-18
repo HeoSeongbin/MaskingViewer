@@ -1,5 +1,15 @@
 import { lazy, Suspense, useRef, useState } from 'react';
-import { Sun, Moon, ScanLine, FileUp, ShieldCheck } from 'lucide-react';
+import {
+  Sun,
+  Moon,
+  ScanLine,
+  FileUp,
+  ShieldCheck,
+  Undo2,
+  Redo2,
+  Columns2,
+  Trash2,
+} from 'lucide-react';
 import { useWorkspaceStore } from '../stores/workspaceStore';
 import { useDocumentStore } from '../stores/documentStore';
 import { DEFAULT_EDIT, pageKey, useEditStore } from '../stores/editStore';
@@ -32,6 +42,8 @@ export function App() {
   const edit = useEditStore((state) => state.pages[currentKey] ?? DEFAULT_EDIT);
   const view = useEditStore((state) => state.views[currentKey] ?? DEFAULT_VIEW);
   const displayZoom = useEditStore((state) => state.displayZoom[currentKey]);
+  const history = useEditStore((state) => state.history[currentKey]);
+  const mode = useWorkspaceStore((state) => state.mode);
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const openFiles = () => input.current?.click();
@@ -78,19 +90,71 @@ export function App() {
               <span className="brand-icon">
                 <ScanLine size={23} />
               </span>
-              <div>
+              <div className="brand-copy">
                 <strong>
                   DocumentMask <span>Studio</span>
                 </strong>
-                <p>문서의 정보를 안전하게 다루는 작업 공간</p>
+                <p className="header-filename" title={active?.name}>
+                  {active
+                    ? `${active.name} · ${active.format.toUpperCase()}`
+                    : '문서 편집 및 영구 마스킹'}
+                </p>
               </div>
             </div>
             <div className="header-actions">
-              <span className="phase-badge">브라우저 로컬 처리</span>
-              {active && <ExportPanel key={active.id} document={active} />}
-              <button className="primary-button" onClick={openFiles}>
+              <span className="local-processing">브라우저 로컬 처리</span>
+              <button className="text-button" onClick={openFiles}>
                 <FileUp size={17} />
                 문서 열기
+              </button>
+              <button
+                className="icon-button"
+                title="실행 취소 · Ctrl+Z"
+                aria-label="실행 취소"
+                disabled={!history?.past.length}
+                onClick={() => useEditStore.getState().undo(currentKey)}
+              >
+                <Undo2 size={18} />
+              </button>
+              <button
+                className="icon-button"
+                title="다시 실행 · Ctrl+Shift+Z"
+                aria-label="다시 실행"
+                disabled={!history?.future.length}
+                onClick={() => useEditStore.getState().redo(currentKey)}
+              >
+                <Redo2 size={18} />
+              </button>
+              <button
+                className="text-button compare-button"
+                disabled={!active}
+                aria-pressed={mode === 'split'}
+                onClick={() =>
+                  useWorkspaceStore
+                    .getState()
+                    .setMode(mode === 'split' ? 'edit' : 'split')
+                }
+              >
+                <Columns2 size={17} />
+                마스킹 전후 비교
+              </button>
+              <button
+                className="icon-button"
+                title="현재 페이지 마스킹 초기화"
+                aria-label="현재 페이지 마스킹 초기화"
+                disabled={!active || !edit.masks.length || mode !== 'edit'}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      '현재 페이지의 모든 마스킹을 삭제할까요? 실행 취소로 복원할 수 있습니다.',
+                    )
+                  ) {
+                    useEditStore.getState().update(currentKey, { masks: [] });
+                    useEditStore.getState().selectMask(currentKey, null);
+                  }
+                }}
+              >
+                <Trash2 size={17} />
               </button>
               <button
                 className="theme-button"
@@ -102,19 +166,43 @@ export function App() {
                 {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
                 <span>{theme === 'light' ? '다크 모드' : '라이트 모드'}</span>
               </button>
+              {active ? (
+                <ExportPanel key={active.id} document={active} />
+              ) : (
+                <button className="primary-button" disabled>
+                  다운로드
+                </button>
+              )}
             </div>
           </header>
         }
-        documents={<DocumentPanel />}
+        documents={<DocumentPanel onOpen={openFiles} />}
         viewer={
           <>
             <div className="viewer-toolbar">
-              <span>{active?.name ?? '작업 공간'}</span>
+              <span title={active?.name}>{active?.name ?? '작업 공간'}</span>
               {active ? (
-                <PageNavigation
-                  key={`${active.id}:${active.currentPage}`}
-                  document={active}
-                />
+                <div
+                  className="view-modes"
+                  role="group"
+                  aria-label="미리보기 모드"
+                >
+                  {(
+                    [
+                      ['edit', '편집'],
+                      ['result', '결과 보기'],
+                      ['split', '분할 비교'],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      aria-pressed={mode === id}
+                      onClick={() => useWorkspaceStore.getState().setMode(id)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               ) : (
                 <span className="muted">
                   파일은 외부 서버로 전송되지 않습니다.
@@ -154,9 +242,6 @@ export function App() {
             ) : (
               <div className="viewer-content">
                 <div className="welcome">
-                  <span className="eyebrow">
-                    YOUR PRIVATE DOCUMENT WORKSPACE
-                  </span>
                   <div className="welcome-icon">
                     <FileUp size={42} strokeWidth={1.3} />
                   </div>
@@ -204,7 +289,15 @@ export function App() {
                   ? '문서 편집 준비됨'
                   : '문서 열기 대기'}
             </span>
+            {active && (
+              <PageNavigation
+                key={`${active.id}:${active.currentPage}`}
+                document={active}
+              />
+            )}
+            <div id="zoom-controls" />
             <span>
+              <span id="page-info" />
               {active?.name ?? '문서 없음'}{' '}
               <span className="status-divider">|</span> 페이지{' '}
               {active

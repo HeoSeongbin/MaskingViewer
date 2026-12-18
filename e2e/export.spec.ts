@@ -73,6 +73,7 @@ async function mask(
   await page.mouse.down();
   await page.mouse.move(left + x + w, top + y + h, { steps: 4 });
   await page.mouse.up();
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await expect(page.getByLabel('마스킹 x', { exact: true })).toHaveValue(
     String(x),
   );
@@ -109,6 +110,7 @@ test('PNG/JPEG downloads replace sensitive pixels, include hidden masks and reop
 }) => {
   await open(page, 'quadrants.png');
   await mask(page, 100, 60, 10, 10, 20, 15);
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await page.getByRole('button', { name: '마스킹 숨기기' }).click();
   const png = await download(page, 'png');
   expect(png.name).toBe('quadrants_masked.png');
@@ -138,8 +140,11 @@ test('rotation, flips and colors are baked into TIFF pixels and ordered multi-pa
 }) => {
   await open(page, 'quadrants.png');
   await mask(page, 100, 60, 10, 10, 20, 15);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '오른쪽 90°', exact: true }).click();
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '좌우 반전', exact: true }).click();
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '색상 반전', exact: true }).click();
   const tiff = await download(page, 'tiff');
   const buffer = new Uint8Array(tiff.bytes).buffer,
@@ -314,6 +319,7 @@ test('mobile dark export panel stays in viewport and downloads custom opaque mas
 }) => {
   await open(page, 'quadrants.png');
   await mask(page, 100, 60, 10, 10, 20, 15);
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await page.getByLabel('마스킹 HEX').fill('#336699');
   await page.getByLabel('마스킹 HEX').press('Enter');
   await page.setViewportSize({ width: 390, height: 844 });

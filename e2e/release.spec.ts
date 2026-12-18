@@ -52,6 +52,7 @@ async function mask(
     { steps: 4 },
   );
   await page.mouse.up();
+  await page.getByRole('tab', { name: '마스킹', exact: true }).click();
   await expect(page.getByLabel('마스킹 x', { exact: true })).toHaveValue(
     String(region.x),
   );
@@ -116,8 +117,11 @@ test('release identity, local privacy, permanent PNG and reopening work on the s
   });
   await open(page, 'quadrants.png');
   await mask(page, 100, 60);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '오른쪽 90°', exact: true }).click();
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '좌우 반전', exact: true }).click();
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '색상 반전', exact: true }).click();
   const result = await download(page, 'png');
   expect(result.name).toBe('quadrants_masked.png');
@@ -166,7 +170,9 @@ test('served PDF worker and multi-page image PDF export preserve rotated masking
     'false',
   );
   await mask(page, 400, 320);
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '오른쪽 90°', exact: true }).click();
+  await page.getByRole('tab', { name: '이미지 보정', exact: true }).click();
   await page.getByRole('button', { name: '좌우 반전', exact: true }).click();
   const result = await download(page, 'pdf', true);
   await capture(page, 'download');
