@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { FileStack, X, Plus } from 'lucide-react';
+import { FileStack, FileImage, FileText, X, Plus } from 'lucide-react';
 import { useDocumentStore } from '../../stores/documentStore';
 import { closeDocument } from '../../features/file-upload/documentActions';
 import { useRenderedPage } from '../../hooks/useRenderedPage';
@@ -72,6 +72,12 @@ function Thumbnail({
       <span>
         {index + 1}페이지{' '}
         {isEdited(edit) && <small className="edited-badge">편집됨</small>}
+        {edit.masks.length > 0 && (
+          <small className="edited-badge">
+            {' '}
+            · 마스킹 {edit.masks.length}개
+          </small>
+        )}
       </span>
     </button>
   );
@@ -111,7 +117,7 @@ export function DocumentPanel({ onOpen }: { onOpen?: () => void }) {
           <p>파일을 선택하거나 작업 공간에 놓으세요.</p>
         </div>
       )}
-      <ul className="file-list">
+      <ul className="file-list" aria-label="열린 파일 목록">
         {documents.map((doc) => (
           <li key={doc.id}>
             <button
@@ -120,11 +126,18 @@ export function DocumentPanel({ onOpen }: { onOpen?: () => void }) {
               aria-pressed={activeId === doc.id}
               title={doc.name}
             >
-              <strong>{doc.name}</strong>
-              <small>
-                {doc.format.toUpperCase()} · {doc.pageCount}페이지 ·{' '}
-                {(doc.size / 1024).toFixed(1)} KB
-              </small>
+              {doc.format === 'pdf' ? (
+                <FileText size={16} aria-hidden="true" />
+              ) : (
+                <FileImage size={16} aria-hidden="true" />
+              )}
+              <span className="file-details">
+                <strong>{doc.name}</strong>
+                <small>
+                  {doc.format.toUpperCase()} · {doc.pageCount}페이지 ·{' '}
+                  {(doc.size / 1024).toFixed(1)} KB
+                </small>
+              </span>
             </button>
             <button
               className="icon-button"

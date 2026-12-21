@@ -46,6 +46,7 @@ export function useMaskGesture(
   };
   useEffect(() => {
     const keyboard = (event: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return;
       if (
         event.target instanceof HTMLElement &&
         event.target.closest('input,select,textarea,[contenteditable="true"]')

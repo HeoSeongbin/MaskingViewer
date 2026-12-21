@@ -129,6 +129,12 @@ export function MaskPanel({
           </button>
         </>
       )}
+      {edit.masks.length > 0 && !selected && (
+        <p className="small-note">
+          목록이나 문서에서 영역을 선택하면 원본 좌표와 크기를 편집할 수
+          있습니다.
+        </p>
+      )}
       <h4>마스킹 색상 및 표시</h4>
       <div className="mask-actions">
         <label>

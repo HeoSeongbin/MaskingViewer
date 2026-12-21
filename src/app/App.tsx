@@ -245,15 +245,10 @@ export function App() {
                   <div className="welcome-icon">
                     <FileUp size={42} strokeWidth={1.3} />
                   </div>
-                  <h1>
-                    문서를 열고,
-                    <br />
-                    <span>필요한 영역을 가려보세요.</span>
-                  </h1>
+                  <h1>문서 파일 열기</h1>
                   <p>
-                    이미지와 다중 페이지 PDF·TIFF를 한 곳에서.
-                    <br />
-                    파일을 이곳에 놓거나 아래 버튼으로 선택하세요.
+                    파일을 이곳에 놓거나 아래 버튼으로 선택하세요. 여러 파일을
+                    함께 열 수 있습니다.
                   </p>
                   <button
                     className="primary-button upload-button"
@@ -262,6 +257,7 @@ export function App() {
                     파일 선택
                   </button>
                   <p>PNG · JPEG · BMP · GIF · WEBP · PDF · TIFF</p>
+                  <p>선택한 파일은 브라우저 안에서만 처리합니다.</p>
                   <div className="notice">
                     <ShieldCheck size={15} />
                     <span>파일당 100MB · 열린 파일 총 200MB</span>

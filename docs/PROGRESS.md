@@ -1,8 +1,23 @@
 # 개발 진행 상태
 
-최종 갱신: 2026-12-18 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
+최종 갱신: 2026-12-21 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
 
-## 현재 작업 — Redesign Phase 3: 전체 레이아웃 개선 완료 (2026-12-18)
+## 현재 작업 — Redesign Phase 4: 기존 편집 기능 UI 재배치 완료 (2026-12-21)
+
+- 기준: re-design / 8a9ea0e, 시작 시 작업 트리 깨끗함. PROJECT/AGENTS/UI_REDESIGN 및 기존 진행·결정 기록과 편집/출력/테스트 코드를 대조했다. 이번 범위는 Phase 4이며 Phase 5 이후 새 기능을 시작하지 않는다. 후속 사용자 요청에 따라 검증한 변경을 re-design에 커밋하고 origin/re-design으로 push한다. main 병합과 실제 배포는 수행하지 않는다.
+- 재사용: 기존 파일/페이지 전환·지연 썸네일·마스킹 목록/원본 좌표 속성·Inspector 3개 탭·상태줄 페이지/배율·Undo/Redo·업로드 오류/로딩/취소 경로가 이미 연결되어 있어 다시 구현하지 않는다. 새 엔진/패키지/Worker/포맷/배포 설정 없음.
+- 구현: 파일 형식 아이콘과 메타데이터 정렬, 썸네일의 실제 마스킹 개수, 미선택 속성 안내, 회전/반전/색상/복원 그룹, 확대 한도 버튼 상태, 간결한 업로드 안내. 출력은 native modal dialog로 바꾸어 형식·페이지 범위·DPI·예상 페이지/ZIP 요약과 기존 제약/진행/오류를 유지하고 본문 스크롤·고정 동작 버튼을 제공한다.
+- 키보드: 열 때 형식으로 이동, Tab/Shift+Tab 순환, 닫은 뒤 트리거 복원, 처리 중 Escape는 취소/대기 중 Escape는 닫기. 모달 및 기존 전역 핸들러에서 배경 Undo/Redo/Delete/Escape를 차단한다. 문서 편집 화면의 기존 단축키와 좌표·편집 이력·출력 엔진 정책은 유지한다.
+- 변경 전 기준: 타입/ESLint/build, Vitest 15파일 170개와 관련 Chromium 7개 통과. 중간 타입/ESLint/170개 단위 검사도 통과했다.
+- 중간 실패/수정: 관련 17개 실행에서 15개 통과/2개 실패했다. 하나는 native Tab이 브라우저 UI로 빠지는 경계로 명시적인 양방향 포커스 순환을 추가했다. 다른 하나는 모바일 출력 테스트가 이전 region 역할을 찾던 문제로 실제 dialog 역할로 갱신했다. 픽셀/좌표 기대값은 완화하지 않았다. 수정 후 편집 UI·출력 Chromium 9개가 모두 통과했다.
+- 전체 검사 중 추가 수정: 첫 Chromium 전체 실행은 38개 통과/6개 실패였다. TIFF 6개 사례 모두 디코딩·페이지 이동·픽셀 검사는 통과했고, 파일 닫기 후 이전 업로드 제목을 찾는 마지막 UI 검사만 실패했다. 새 제목의 정확한 accessible name으로 변경했다. 캡처 환경 변수는 과거 개발 Phase 4 이미지와 충돌하지 않도록 CAPTURE_REDESIGN_PHASE4로 분리하고 자동 생성으로 바뀐 과거 이미지는 기준 커밋 내용으로 복원했다.
+- 신규 검증: e2e/editor-controls.spec.ts의 3개 흐름이 파일/페이지 전환과 보정 Undo/Redo·원본 마스킹 좌표·포커스·단축키 격리·모바일 390×844 및 390×568·Escape 취소 후 선택 유지/다운로드 미발생을 검사한다. 최종 타입/ESLint/Prettier/git diff --check, /MaskingViewer/ production build 및 Vitest 15파일 170개가 통과했다. 접근성·영구 출력·지연 렌더링·메모리/Worker 회귀를 포함한 Chromium 전체 44개(1.5분), Edge 전체 44개(1.5분)가 모두 통과했다. 실제 운영 배포 검사가 아니라 로컬 production 서브경로 검사다.
+- 화면: docs/screenshots/phase-4-controls/에 빈 화면·마스킹 속성·보정 Light/Dark·문서 정보·출력 Light·모바일 Dark 7개를 보관한다. 빈 화면/보정 Dark/출력 Light·모바일 Dark를 직접 열어 그룹 구분, 요약, 버튼 노출, 글자 잘림과 스크롤 배치를 검토했다. 초기 업로드 문장 끝의 한 글자 줄바꿈을 발견해 keep-all을 적용했다.
+- 변경 파일: src/app/App.tsx, src/app/styles.css, src/components/dialogs/ExportPanel.tsx, src/components/sidebar/DocumentPanel.tsx, src/components/toolbar/EditToolbar.tsx, src/components/masking/MaskPanel.tsx, src/hooks/useMaskGesture.ts; e2e/editor-controls.spec.ts(신규), e2e/documents.spec.ts, e2e/export.spec.ts; README.md, docs/PROGRESS.md, docs/DECISIONS.md 및 docs/screenshots/phase-4-controls/*.png 7개. PROJECT.md/AGENTS.md/UI_REDESIGN.md/core/adapters/workers/의존성/배포 설정과 과거 캡처는 유지한다.
+- 알려진 제한: 실제 Safari/Firefox/터치 기기/스크린리더와 전체 native/GPU 메모리의 새 검증 없음. 기존 포맷 제한, PDF 미리보기/출력 DPI 차이, Worker fallback 한도는 유지한다. 아래의 과거 미해결 호환성 기록도 유지한다.
+- 다음 단계: Redesign Phase 5 Split-View. 과거에 구현된 비교 기능을 먼저 대조하고 필요한 개선만 진행한다. Phase 4 커밋·push는 후속 사용자 요청 범위이며 운영 배포는 별도 요청 전 수행하지 않는다.
+
+## 이전 작업 — Redesign Phase 3: 전체 레이아웃 개선 완료 (2026-12-18)
 
 - 범위: 기존 Header/도구 레일/Explorer/Viewer/Inspector/Statusbar를 재사용한 레이아웃 개선. Phase 4 이후 기능은 이번 작업에서 시작하지 않는다. 작업 브랜치 `re-design`. 후속 사용자 요청에 따라 Phase 3 변경을 커밋하고 origin/re-design으로 push한다. main 병합과 실제 배포 작업은 범위에 포함하지 않는다.
 - 구현: 한 줄 데스크톱 헤더와 긴 파일명 title, CSS Grid 너비 변수 통합, 좁은 데스크톱의 자동 패널 접기, 수동 선택 우선 유지, 상단 패널 토글과 aria-controls, 모바일 sticky 도구 레일. 패널 DOM/portal과 원본 좌표·편집·이력·출력 엔진은 유지한다.
