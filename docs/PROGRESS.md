@@ -1,8 +1,23 @@
 # 개발 진행 상태
 
-최종 갱신: 2026-12-21 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
+최종 갱신: 2026-12-22 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
 
-## 현재 작업 — Redesign Phase 4: 기존 편집 기능 UI 재배치 완료 (2026-12-21)
+## 현재 작업 — Redesign Phase 5: Split-View 보완 완료 (2026-12-22)
+
+- 기준: re-design / d3c75c0, 시작 시 작업 트리 깨끗함. PROJECT/AGENTS/진행·결정 문서, UI_REDESIGN 12절과 Phase 5, Viewer/SplitHandle/색상·마스킹 hook/캐시/출력 및 기존 비교 검사를 대조했다. Phase 5만 진행하며 Phase 6 이후 새 작업은 시작하지 않는다. 후속 사용자 요청에 따라 검증한 변경을 re-design에 커밋하고 origin/re-design으로 push한다. main 병합과 운영 배포는 수행하지 않는다.
+- 기존 구현 재사용: Edit/Result/Split, 기본 50%·0–100%, 단일 Canvas와 화면 clip, 공유 회전/반전/색상·zoom/pan, 페이지별 상태와 UI 전용 split, 모든 저장 마스킹의 결과 표시, 기존 안전 경계 및 독립된 Export Pipeline. 이 기능을 다시 구축하지 않는다. 런타임 패키지·Adapter·엔진·Worker·배포 설정은 유지한다.
+- 구현: 두 Group의 표시 변환 객체 공유; 모드 전환 시 미완료 영역·이동 드래그와 포인터 캡처 정리; SplitHandle 기본 버튼/주 포인터·pointerId별 종료 처리와 Esc 복원; 50% 복원·보정 유지/PDF 기준 안내·끝점 라벨을 overlay로 제공한다. Stage 크기와 원본 좌표·완료된 편집·history는 그대로 유지한다.
+- 결과 표시 일치: Result/비교 Inspector는 모든 저장 마스킹이 보인다고 안내하며 편집 전용 숨김 안내와 토글은 표시하지 않는다. Edit로 돌아가면 저장된 숨김 설정을 그대로 사용한다. 기존 disabled fieldset, 캔버스 수정/삭제 차단과 출력 시 숨김 무시 정책은 유지한다.
+- 기준 검증: 타입/ESLint/production build, Vitest 15파일 170개 및 관련 Chromium 7개 통과. 수정 전 회귀 2개는 예상대로 실패했다. 모드 전환 후 미완료 영역이 저장되어 영역 2가 생겼고, 우클릭 이동으로 split이 50→60이 됐다. 이를 수정한 후 관련 마스킹/비교 Chromium 13개와 보완한 비교 9개가 통과했다.
+- 단위/정적 검사: 포인터 ID 격리·기본 버튼·Esc 복원 3개와 결과 안내/편집 숨김 보존 1개를 추가해 총 174개가 통과했다. 중간에 신규 Testing Library 검사에 Playwright의 exact 옵션을 넣어 타입 검사/build가 중단됐고 옵션 제거 후 타입·ESLint/build를 재통과했다. 기존 커밋의 README/PROGRESS 포맷 경고 2개도 이번 문서 갱신 때 정리하고 전체 포맷 검사를 통과했다.
+- 리소스 표본: 색상 반전을 적용한 PNG에서 분할 0–100% 이동/50% 복원과 Edit/Result/Split 전환을 10회 반복했다. Canvas 생성 11→11, Worker 1→1, Image 3→3, Stage Canvas 동일 노드·Stage 크기 불변을 확인했다. 생성 횟수는 누적 계측이며 활성 메모리 사용량이 아니다. docs/screenshots/phase-5-comparison/resources.json에 표본을 저장한다.
+- 신규 E2E: e2e/split-view.spec.ts의 5개 흐름으로 미완료 마스크·진행 중 pan 전환, 보조 버튼/Esc, 반복 처리 자원, PDF/끝점/Light/Dark/모바일을 검사한다. 기존 비교 검사는 숨긴 마스킹·회전/반전/보정·출력 픽셀 독립성과 파일/페이지 전환을 계속 검사한다. 최종 타입/ESLint/Prettier/git diff --check 및 /MaskingViewer/ production build, Vitest 15파일 174개, Chromium 전체 49개(1.6분)와 Edge 전체 49개(1.8분)가 모두 통과했다. 출력 픽셀/구조·재개방·접근성·대용량/Worker 회귀를 포함하며 실제 운영 배포 검사는 아니다.
+- 실제 화면: split-light, split-dark, result-dark, split-mobile 4개 캡처를 새 폴더에 보관한다. Light/모바일 화면을 직접 열어 문서 정렬·divider·라벨·복원 버튼·PDF 기준 안내와 읽기 전용 표시를 확인했다. 과거 개발 Phase 5 캡처와 충돌하지 않도록 CAPTURE_REDESIGN_PHASE5를 사용한다.
+- 변경 파일: src/components/viewer/DocumentViewer.tsx, SplitHandle.tsx; src/hooks/useMaskGesture.ts; src/components/masking/MaskPanel.tsx, src/components/sidebar/PropertiesPanel.tsx, src/app/styles.css; src/tests/presentation.test.tsx, MaskPanel.test.tsx; e2e/split-view.spec.ts(신규); README.md, docs/PROGRESS.md, docs/DECISIONS.md 및 새 캡처/계측 JSON. PROJECT.md/AGENTS.md/UI_REDESIGN.md는 변경하지 않는다.
+- 알려진 제약: PDF 경계는 150 DPI 미리보기이며 다른 출력 DPI/JPEG와 모든 경계 픽셀의 동일성을 보장하지 않는다. 실제 Firefox/Safari·터치 기기/스크린리더 신규 검증과 전체 native/GPU 메모리 측정은 하지 않았다. 다중 포인터 단위 검사는 합성 이벤트이며 실제 멀티터치 기기 검증으로 보고하지 않는다. 이전 Firefox 및 포맷/메모리 제약 기록은 유지한다.
+- 다음 단계: Redesign Phase 6 UX 및 디자인 완성도 개선. 이번 변경의 커밋·push는 후속 사용자 요청에 따라 진행하며 실제 배포는 별도 요청 전 수행하지 않는다.
+
+## 이전 작업 — Redesign Phase 4: 기존 편집 기능 UI 재배치 완료 (2026-12-21)
 
 - 기준: re-design / 8a9ea0e, 시작 시 작업 트리 깨끗함. PROJECT/AGENTS/UI_REDESIGN 및 기존 진행·결정 기록과 편집/출력/테스트 코드를 대조했다. 이번 범위는 Phase 4이며 Phase 5 이후 새 기능을 시작하지 않는다. 후속 사용자 요청에 따라 검증한 변경을 re-design에 커밋하고 origin/re-design으로 push한다. main 병합과 실제 배포는 수행하지 않는다.
 - 재사용: 기존 파일/페이지 전환·지연 썸네일·마스킹 목록/원본 좌표 속성·Inspector 3개 탭·상태줄 페이지/배율·Undo/Redo·업로드 오류/로딩/취소 경로가 이미 연결되어 있어 다시 구현하지 않는다. 새 엔진/패키지/Worker/포맷/배포 설정 없음.

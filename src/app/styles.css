@@ -891,6 +891,8 @@ input[type='color'] {
   pointer-events: none;
 }
 .split-handle {
+  display: grid;
+  place-items: center;
   position: absolute;
   top: 50%;
   left: 0;
@@ -920,6 +922,32 @@ input[type='color'] {
   background: var(--surface);
   padding: var(--space-1) 7px;
   border-radius: var(--radius);
+}
+.comparison-after {
+  margin-left: auto;
+}
+.comparison-controls {
+  position: absolute;
+  bottom: 36px;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-1) var(--space-1-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: var(--font-caption);
+  pointer-events: none;
+}
+.comparison-controls button {
+  min-height: var(--control-compact);
+  padding: var(--space-half) var(--space-1-5);
+  font-size: inherit;
+  pointer-events: auto;
 }
 .loading-bar,
 .error-banner {

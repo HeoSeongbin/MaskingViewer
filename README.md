@@ -36,6 +36,10 @@ Phase 2 검증은 타입·ESLint·Prettier·production build, 단위 **170개**,
 
 [보정 Light](docs/screenshots/phase-4-controls/adjustments-light.png) · [보정 Dark](docs/screenshots/phase-4-controls/adjustments-dark.png) · [내보내기](docs/screenshots/phase-4-controls/export-light.png) · [모바일 내보내기](docs/screenshots/phase-4-controls/export-mobile-dark.png). 기존 출력 제약과 검증 기준을 유지하며 단계별 결과는 PROGRESS에 기록합니다. Phase 4 최종 타입·ESLint·포맷·production build, 단위 170개, Chromium·Edge 전체 E2E 각 44개가 통과했습니다. 다음 순차 단계는 Phase 5입니다. Phase 4 변경은 후속 요청에 따라 re-design에 커밋·push하며, 운영 배포와 main 병합은 수행하지 않습니다.
 
+**Redesign Phase 5 — Split-View**에서는 기존 단일 Canvas 비교를 유지하면서 모드 전환 중 드래그를 안전하게 정리하고 분할 포인터 처리를 보강했습니다. 기본 버튼의 주 포인터로 이동하며 Esc는 진행 중 분할 드래그를 시작 위치로 되돌립니다. 방향키·Shift·Home/End와 **분할 50%로 복원**을 사용할 수 있습니다. 보정은 양쪽에 동일하게 유지하고 마스킹만 비교합니다. 결과/비교에서는 편집에서 숨겼던 영역도 모두 표시하고, 편집으로 돌아오면 기존 숨김 설정을 유지합니다. 비교 표시·분할 위치는 Undo/Redo와 다운로드 데이터에 추가하지 않습니다.
+
+[Split Light](docs/screenshots/phase-5-comparison/split-light.png) · [Split Dark](docs/screenshots/phase-5-comparison/split-dark.png) · [Result](docs/screenshots/phase-5-comparison/result-dark.png) · [모바일](docs/screenshots/phase-5-comparison/split-mobile.png). PDF는 150 DPI 기준 미리보기이며 파일은 기존 Export Pipeline에서 별도로 합성·검증합니다. 반복 조작 시 추가 처리 자원이 생성되지 않는 검사와 [계측 표본](docs/screenshots/phase-5-comparison/resources.json)을 추가했습니다. 전체 native/GPU 메모리 수치와는 구분합니다. 타입·ESLint·포맷·production build, 단위 174개와 Chromium·Edge 전체 E2E 각 49개가 통과했습니다. 상세 결과는 PROGRESS에 기록하며 다음 순차 단계는 Phase 6입니다. Phase 5 변경은 후속 요청에 따라 re-design에 커밋·push하며, main 병합과 운영 배포는 수행하지 않습니다.
+
 마스킹 탭은 **영역 목록 → 선택 영역의 원본 좌표 속성 → 색상·표시 설정** 순서입니다. 목록 행의 휴지통 버튼으로 바로 삭제하고 Undo로 복원할 수 있습니다. 다른 영역을 삭제해도 현재 선택은 유지합니다. 결과·분할 비교에서는 이 삭제 버튼도 비활성화됩니다.
 
 헤더에는 파일 열기·Undo/Redo·비교·현재 페이지 마스킹 초기화·테마·다운로드를 배치합니다. 왼쪽 세로 도구에서 선택·사각형 마스킹·좌표 확인·손 도구·확대/축소·화면/너비 맞춤을 사용합니다. 파일과 페이지는 문서 탐색기에서, 마스킹 속성·회전/반전/색상·문서 정보는 오른쪽 Inspector의 세 탭에서 관리합니다. 하단에서 페이지 번호와 배율을 직접 입력하거나 배율 슬라이더를 조작합니다. 양쪽 패널을 접으면 Viewer가 남은 공간을 사용합니다.

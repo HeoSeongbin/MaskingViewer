@@ -60,3 +60,29 @@ it('keeps row removal disabled in a read-only inspector', async () => {
   expect(useEditStore.getState().pages[pageId]!.masks).toHaveLength(2);
   expect(useEditStore.getState().history[pageId]).toBeUndefined();
 });
+it('describes every result mask without changing the saved editing visibility preference', () => {
+  useEditStore.getState().toggleMasks(pageId);
+  const before = useEditStore.getState();
+  const { rerender } = render(
+    <MaskPanel
+      pageId={pageId}
+      bounds={{ width: 100, height: 60 }}
+      resultPreview
+    />,
+  );
+  expect(
+    screen.getByText(/모든 저장된 마스킹을 표시합니다/),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByText(/마스킹을 숨긴 미리보기입니다/),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: '마스킹 표시' }),
+  ).not.toBeInTheDocument();
+  expect(useEditStore.getState()).toBe(before);
+  rerender(<MaskPanel pageId={pageId} bounds={{ width: 100, height: 60 }} />);
+  expect(
+    screen.getByRole('button', { name: '마스킹 표시' }),
+  ).toBeInTheDocument();
+  expect(useEditStore.getState()).toBe(before);
+});

@@ -81,7 +81,7 @@ export function PropertiesPanel({
       >
         {mode !== 'edit' && (
           <p className="document-notice">
-            읽기 전용 비교입니다. 영역 수정은 편집 모드에서 하세요.
+            읽기 전용 미리보기입니다. 영역 수정은 편집 모드에서 하세요.
           </p>
         )}
         <fieldset className="mask-fieldset" disabled={mode !== 'edit'}>
@@ -90,6 +90,7 @@ export function PropertiesPanel({
               key={pageKey(document.id, document.currentPage)}
               pageId={pageKey(document.id, document.currentPage)}
               bounds={page?.metadata}
+              resultPreview={mode !== 'edit'}
             />
           )}
           {!document && (

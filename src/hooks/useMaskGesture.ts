@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { DEFAULT_EDIT, useEditStore } from '../stores/editStore';
 import type { Matrix, Point, Size } from '../core/geometry/transformMatrix';
@@ -17,6 +17,7 @@ import {
 } from '../core/masking/MaskEngine';
 import type { Corner, MaskRegion } from '../core/masking/MaskEngine';
 interface Gesture {
+  target: HTMLDivElement;
   pointerId: number;
   start: Point;
   mask: MaskRegion;
@@ -39,11 +40,14 @@ export function useMaskGesture(
   const [draft, setDraft] = useState<MaskRegion | null>(null);
   const [error, setError] = useState('');
   const selected = edit.masks.find((mask) => mask.id === selectedId);
-  const cancel = () => {
+  const cancel = useCallback(() => {
+    const current = gesture.current;
     gesture.current = null;
     draftRef.current = null;
     setDraft(null);
-  };
+    if (current?.target.hasPointerCapture(current.pointerId))
+      current.target.releasePointerCapture(current.pointerId);
+  }, []);
   useEffect(() => {
     const keyboard = (event: KeyboardEvent) => {
       if (document.querySelector('dialog[open]')) return;
@@ -72,7 +76,7 @@ export function useMaskGesture(
     };
     window.addEventListener('keydown', keyboard);
     return () => window.removeEventListener('keydown', keyboard);
-  }, [key, edit.masks, selected, ready]);
+  }, [key, edit.masks, selected, ready, cancel]);
   const point = (event: ReactPointerEvent<HTMLDivElement>) =>
     screenToStage(
       { x: event.clientX, y: event.clientY },
@@ -140,6 +144,7 @@ export function useMaskGesture(
     }
     if (mask) {
       gesture.current = {
+        target: event.currentTarget,
         pointerId: event.pointerId,
         start: original,
         mask,
