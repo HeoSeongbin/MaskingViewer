@@ -77,6 +77,7 @@ export function EditToolbar({
     useEditStore.getState().setView(pageId, { ...DEFAULT_VIEW, mode });
   useEffect(() => {
     const handle = (event: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return;
       if (
         event.target instanceof HTMLElement &&
         event.target.closest('input,select,textarea,[contenteditable="true"]')
@@ -101,9 +102,10 @@ export function EditToolbar({
         <div
           className="edit-toolbar"
           role="toolbar"
+          aria-orientation="vertical"
           aria-label="문서 편집 도구"
         >
-          <div className="tool-group">
+          <div className="tool-group" role="group" aria-label="선택 및 마스킹">
             <button
               title="선택 · 영역 이동 및 크기 조절"
               aria-label="선택"
@@ -145,10 +147,15 @@ export function EditToolbar({
               <Hand size={18} />
             </button>
           </div>
-          <div className="tool-group">
+          <div
+            className="tool-group"
+            role="group"
+            aria-label="확대 및 화면 맞춤"
+          >
             <button
               aria-label="축소"
               title="축소"
+              disabled={zoom <= MIN_ZOOM}
               onClick={() => onZoom(zoom / 1.25)}
             >
               <ZoomOut size={18} />
@@ -156,6 +163,7 @@ export function EditToolbar({
             <button
               aria-label="확대"
               title="확대"
+              disabled={zoom >= MAX_ZOOM}
               onClick={() => onZoom(zoom * 1.25)}
             >
               <ZoomIn size={18} />
@@ -217,8 +225,8 @@ export function EditToolbar({
       )}
       {createPortal(
         <div className="adjustment-controls">
-          <h3>회전 및 반전</h3>
-          <div className="tool-group">
+          <h3>회전</h3>
+          <div className="tool-group" role="group" aria-label="페이지 회전">
             <button
               onClick={() =>
                 update({
@@ -250,6 +258,9 @@ export function EditToolbar({
               180° 회전
             </button>
             <button onClick={() => update({ rotation: 0 })}>각도 복원</button>
+          </div>
+          <h3>반전</h3>
+          <div className="tool-group" role="group" aria-label="페이지 반전">
             <button
               aria-pressed={edit.flipX}
               onClick={() => update({ flipX: !edit.flipX })}
@@ -268,6 +279,7 @@ export function EditToolbar({
       )}
       {createPortal(
         <div className="color-toolbar" aria-label="이미지 색상 처리">
+          <h3>색상 보정</h3>
           <button
             aria-pressed={edit.invert}
             onClick={() => update({ invert: !edit.invert })}
@@ -300,23 +312,29 @@ export function EditToolbar({
             field="contrast"
             label="대비"
           />
-          <button
-            onClick={() =>
-              update({
-                invert: false,
-                tone: 'original',
-                brightness: 0,
-                contrast: 0,
-              })
-            }
+          <div
+            className="adjustment-reset"
+            role="group"
+            aria-label="이미지 보정 복원"
           >
-            색상 복원
-          </button>
-          <button
-            onClick={() => update({ ...DEFAULT_EDIT, masks: edit.masks })}
-          >
-            전체 편집 복원
-          </button>
+            <button
+              onClick={() =>
+                update({
+                  invert: false,
+                  tone: 'original',
+                  brightness: 0,
+                  contrast: 0,
+                })
+              }
+            >
+              색상 복원
+            </button>
+            <button
+              onClick={() => update({ ...DEFAULT_EDIT, masks: edit.masks })}
+            >
+              전체 편집 복원
+            </button>
+          </div>
         </div>,
         document.getElementById('adjustment-color')!,
       )}

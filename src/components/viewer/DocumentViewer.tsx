@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Stage,
@@ -40,6 +40,7 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
   const tool = useEditStore((state) => state.tool);
   const mode = useWorkspaceStore((state) => state.mode);
   const split = useWorkspaceStore((state) => state.split);
+  const comparisonInfoId = useId();
   const preview = useColorPreview(page?.canvas, edit);
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ pointerId: number; point: Point; pan: Point } | null>(
@@ -76,6 +77,20 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
     size,
     display.matrix,
     Boolean(preview.canvas && !error && mode === 'edit'),
+  );
+  const cancelMasking = masking.cancel;
+  useEffect(
+    () =>
+      useWorkspaceStore.subscribe((next, previous) => {
+        if (next.mode === previous.mode) return;
+        cancelMasking();
+        const current = drag.current;
+        drag.current = null;
+        const element = ref.current;
+        if (current && element?.hasPointerCapture(current.pointerId))
+          element.releasePointerCapture(current.pointerId);
+      }),
+    [cancelMasking],
   );
   useEffect(() => {
     if (page) useEditStore.getState().reportZoom(key, display.zoom);
@@ -144,6 +159,15 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
     return () => element.removeEventListener('wheel', wheel);
   });
   const matrix = display.matrix;
+  const pageTransform = {
+    x: matrix[4],
+    y: matrix[5],
+    rotation: edit.rotation,
+    scaleX:
+      display.zoom * ((edit.rotation % 180 ? edit.flipY : edit.flipX) ? -1 : 1),
+    scaleY:
+      display.zoom * ((edit.rotation % 180 ? edit.flipX : edit.flipY) ? -1 : 1),
+  };
   const geometryPoint = pointer ? sourcePoint(matrix, pointer) : null;
   const errorMessage = error ?? preview.error;
   return (
@@ -169,6 +193,9 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
         className={`document-stage tool-${tool}`}
         role="region"
         aria-label={`${document.name} ${document.currentPage + 1}페이지 미리보기`}
+        aria-describedby={
+          page && mode !== 'edit' ? comparisonInfoId : undefined
+        }
         aria-busy={!errorMessage && (!page || preview.pending)}
         tabIndex={0}
         onPointerDown={(event) => {
@@ -254,19 +281,7 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
         ) : (
           <Stage width={size.width} height={size.height}>
             <Layer listening={false}>
-              <Group
-                x={matrix[4]}
-                y={matrix[5]}
-                rotation={edit.rotation}
-                scaleX={
-                  display.zoom *
-                  ((edit.rotation % 180 ? edit.flipY : edit.flipX) ? -1 : 1)
-                }
-                scaleY={
-                  display.zoom *
-                  ((edit.rotation % 180 ? edit.flipX : edit.flipY) ? -1 : 1)
-                }
-              >
+              <Group {...pageTransform}>
                 <Rect
                   width={source.width}
                   height={source.height}
@@ -286,19 +301,7 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
                 }
                 clipHeight={size.height}
               >
-                <Group
-                  x={matrix[4]}
-                  y={matrix[5]}
-                  rotation={edit.rotation}
-                  scaleX={
-                    display.zoom *
-                    ((edit.rotation % 180 ? edit.flipY : edit.flipX) ? -1 : 1)
-                  }
-                  scaleY={
-                    display.zoom *
-                    ((edit.rotation % 180 ? edit.flipX : edit.flipY) ? -1 : 1)
-                  }
-                >
+                <Group {...pageTransform}>
                   {(mode !== 'edit' || !masking.hidden) &&
                     (mode === 'edit' ? masking.masks : resultMasks).map(
                       (mask) => (
@@ -352,14 +355,52 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
           />
         )}
         {page && mode !== 'edit' && (
-          <div className="comparison-labels">
-            <span className="sr-only">
-              회전·반전·색상 보정을 유지한 마스킹 전후 비교입니다. PDF 경계는
-              150 DPI 기준 미리보기이며 실제 파일은 다운로드에서 검증합니다.
-            </span>
-            <span>{mode === 'split' ? '마스킹 전' : '결과 미리보기'}</span>
-            <span>마스킹 적용 후</span>
-          </div>
+          <>
+            <div className="comparison-labels">
+              <span className="sr-only">
+                회전·반전·색상 보정을 유지한 마스킹 전후 비교입니다. PDF 경계는
+                150 DPI 기준 미리보기이며 실제 파일은 다운로드에서 검증합니다.
+              </span>
+              {mode === 'split' && split > 0 && <span>마스킹 전</span>}
+              {(mode === 'result' || split < 100) && (
+                <span className="comparison-after">마스킹 적용 후</span>
+              )}
+            </div>
+            <div
+              className="comparison-controls"
+              role="group"
+              aria-label="비교 미리보기 안내"
+            >
+              <span id={comparisonInfoId}>
+                {mode === 'split'
+                  ? '보정 유지 · 마스킹만 비교'
+                  : '보정·마스킹 적용 미리보기'}
+                {page.metadata.unit === 'pt' ? ' · PDF 150 DPI' : ''}
+              </span>
+              {mode === 'split' && (
+                <button
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onPointerUp={(event) => event.stopPropagation()}
+                  onKeyDown={(event) => {
+                    if (
+                      [
+                        'ArrowLeft',
+                        'ArrowRight',
+                        'ArrowUp',
+                        'ArrowDown',
+                        'Home',
+                        'End',
+                      ].includes(event.key)
+                    )
+                      event.stopPropagation();
+                  }}
+                  onClick={() => useWorkspaceStore.getState().setSplit(50)}
+                >
+                  분할 50%로 복원
+                </button>
+              )}
+            </div>
+          </>
         )}
         {page && (
           <span className="page-dimensions">

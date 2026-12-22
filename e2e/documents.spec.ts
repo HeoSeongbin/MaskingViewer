@@ -119,7 +119,7 @@ for (const codec of [1, 3, 4, 5, 8, 32773])
       .toBe(codec === 3 || codec === 4 ? 255 : 230);
     await page.getByRole('button', { name: `pages-${codec}.tif 닫기` }).click();
     await expect(
-      page.getByRole('heading', { name: /문서를 열고/ }),
+      page.getByRole('heading', { name: '문서 파일 열기', exact: true }),
     ).toBeVisible();
   });
 

@@ -352,11 +352,22 @@ h4 {
   align-items: center;
 }
 .file-select {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1-5);
   flex: 1;
   min-width: 0;
   border-color: transparent;
   padding: var(--space-2);
   text-align: left;
+}
+.file-select > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.file-details {
+  min-width: 0;
 }
 .file-select strong {
   display: block;
@@ -524,15 +535,16 @@ h4 {
   display: flex;
   justify-content: center;
   color: var(--muted);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
 }
 .welcome h1 {
-  font-size: 21px;
+  font-size: 18px;
   line-height: 1.6;
   font-weight: var(--weight-heading);
   margin: 0;
 }
 .welcome p {
+  word-break: keep-all;
   color: var(--muted);
   font-size: var(--font-label);
   line-height: 1.8;
@@ -761,6 +773,16 @@ input[type='color'] {
   gap: var(--space-3);
   padding: var(--space-4) 0;
 }
+.color-toolbar h3 {
+  margin: 0;
+}
+.adjustment-reset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1-5);
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-3);
+}
 .color-toolbar label {
   display: flex;
   align-items: center;
@@ -869,6 +891,8 @@ input[type='color'] {
   pointer-events: none;
 }
 .split-handle {
+  display: grid;
+  place-items: center;
   position: absolute;
   top: 50%;
   left: 0;
@@ -898,6 +922,32 @@ input[type='color'] {
   background: var(--surface);
   padding: var(--space-1) 7px;
   border-radius: var(--radius);
+}
+.comparison-after {
+  margin-left: auto;
+}
+.comparison-controls {
+  position: absolute;
+  bottom: 36px;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-1) var(--space-1-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: var(--font-caption);
+  pointer-events: none;
+}
+.comparison-controls button {
+  min-height: var(--control-compact);
+  padding: var(--space-half) var(--space-1-5);
+  font-size: inherit;
+  pointer-events: auto;
 }
 .loading-bar,
 .error-banner {
@@ -931,14 +981,13 @@ input[type='color'] {
   position: relative;
 }
 .export-panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
-  z-index: 50;
-  width: min(380px, calc(100vw - 32px));
-  max-height: 80vh;
-  overflow: auto;
-  padding: var(--space-4);
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden;
   background: var(--surface);
   color: var(--text);
   border: var(--border-width) solid var(--line);
@@ -946,6 +995,52 @@ input[type='color'] {
   box-shadow: var(--shadow-popup);
   font-size: var(--font-label);
   line-height: 1.6;
+}
+.export-panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+.export-panel::backdrop {
+  background: rgb(0 0 0 / 35%);
+}
+.export-heading,
+.export-actions {
+  padding: var(--space-3) var(--space-4);
+  flex-shrink: 0;
+}
+.export-heading {
+  border-bottom: 1px solid var(--line);
+}
+.export-heading p {
+  margin: var(--space-1) 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.export-body {
+  overflow: auto;
+  padding: var(--space-3) var(--space-4);
+  min-height: 0;
+}
+.export-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 var(--space-3);
+}
+.export-options > label:last-child {
+  grid-column: 1 / -1;
+}
+.export-summary {
+  padding: var(--space-2);
+  background: var(--tint);
+  font-weight: var(--weight-heading);
+}
+.export-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  border-top: 1px solid var(--line);
 }
 .export-panel h2 {
   margin: 0;
@@ -963,7 +1058,7 @@ input[type='color'] {
   overflow-wrap: anywhere;
 }
 .export-panel button {
-  margin: var(--space-1-5) var(--space-2) 0 0;
+  margin: 0;
 }
 .skip-link {
   position: fixed;
@@ -1097,10 +1192,7 @@ input[type='color'] {
   .status-bar > span:nth-last-child(2) {
     display: none;
   }
-  .export-panel {
-    position: fixed;
-    right: 16px;
-    top: 16px;
-    max-height: calc(100dvh - 32px);
+  .export-options {
+    grid-template-columns: 1fr;
   }
 }

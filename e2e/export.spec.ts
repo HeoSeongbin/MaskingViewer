@@ -326,7 +326,7 @@ test('mobile dark export panel stays in viewport and downloads custom opaque mas
   await page.getByRole('button', { name: '다크 모드로 변경' }).click();
   const result = await download(page, 'png');
   const rect = (await page
-    .getByRole('region', { name: '결과 다운로드' })
+    .getByRole('dialog', { name: '결과 다운로드' })
     .boundingBox())!;
   expect(rect.x).toBeGreaterThanOrEqual(0);
   expect(rect.x + rect.width).toBeLessThanOrEqual(390);
@@ -336,7 +336,7 @@ test('mobile dark export panel stays in viewport and downloads custom opaque mas
     ...decoded.data.slice((15 * 100 + 15) * 4, (15 * 100 + 15) * 4 + 4),
   ]).toEqual([51, 102, 153, 255]);
   await page.getByRole('button', { name: '닫기', exact: true }).click();
-  await expect(page.getByRole('region', { name: '결과 다운로드' })).toHaveCount(
+  await expect(page.getByRole('dialog', { name: '결과 다운로드' })).toHaveCount(
     0,
   );
 });

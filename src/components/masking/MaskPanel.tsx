@@ -10,9 +10,11 @@ import {
 export function MaskPanel({
   pageId,
   bounds,
+  resultPreview = false,
 }: {
   pageId: string;
   bounds: Size | undefined;
+  resultPreview?: boolean;
 }) {
   const edit = useEditStore((state) => state.pages[pageId] ?? DEFAULT_EDIT);
   const selectedId = useEditStore((state) => state.selection[pageId]);
@@ -45,8 +47,9 @@ export function MaskPanel({
         마스킹 영역 · {edit.masks.length} / {MAX_MASKS}
       </h3>
       <p className="document-notice">
-        편집 미리보기입니다. 원본은 유지되며 다운로드 시 새 픽셀로 마스킹을
-        적용합니다.
+        {resultPreview
+          ? '모든 저장된 마스킹을 표시합니다. 편집에서 숨긴 영역도 결과와 출력에 적용합니다.'
+          : '편집 미리보기입니다. 원본은 유지되며 다운로드 시 새 픽셀로 마스킹을 적용합니다.'}
       </p>
       <ul className="mask-list" aria-label="마스킹 영역 목록">
         {edit.masks.map((mask, index) => (
@@ -129,6 +132,12 @@ export function MaskPanel({
           </button>
         </>
       )}
+      {edit.masks.length > 0 && !selected && (
+        <p className="small-note">
+          목록이나 문서에서 영역을 선택하면 원본 좌표와 크기를 편집할 수
+          있습니다.
+        </p>
+      )}
       <h4>마스킹 색상 및 표시</h4>
       <div className="mask-actions">
         <label>
@@ -165,14 +174,16 @@ export function MaskPanel({
         </label>
         <button onClick={() => color('#000000')}>검은색</button>
         <button onClick={() => color('#ffffff')}>흰색</button>
-        <button
-          aria-pressed={!hidden}
-          onClick={() => useEditStore.getState().toggleMasks(pageId)}
-        >
-          {hidden ? '마스킹 표시' : '마스킹 숨기기'}
-        </button>
+        {!resultPreview && (
+          <button
+            aria-pressed={!hidden}
+            onClick={() => useEditStore.getState().toggleMasks(pageId)}
+          >
+            {hidden ? '마스킹 표시' : '마스킹 숨기기'}
+          </button>
+        )}
       </div>
-      {hidden && (
+      {hidden && !resultPreview && (
         <p className="muted">
           마스킹을 숨긴 미리보기입니다. 영역 데이터는 유지됩니다.
         </p>

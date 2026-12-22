@@ -1,8 +1,47 @@
 # 개발 진행 상태
 
-최종 갱신: 2026-12-18 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
+최종 갱신: 2026-12-22 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
 
-## 현재 작업 — Redesign Phase 3: 전체 레이아웃 개선 완료 (2026-12-18)
+## 현재 작업 — PR #2 CI 실패 분석 및 테스트 동기화 보완 (2026-12-22)
+
+- 원격 조회: origin/main=450ba82는 PR #1의 병합 커밋이며 re-design의 d3c75c0/567a7ee가 이후 2개 커밋이다. 따라서 GitHub의 2 ahead / 1 behind는 정상적인 분기 이력이다. git fetch만 수행했고 main 병합/rebase나 브랜치 재작성은 하지 않았다.
+- 실패 증거: [Actions 50954289613](https://github.com/HeoSeongbin/MaskingViewer/actions/runs/50954289613), build job 157301084656. npm ci·타입·ESLint·포맷·단위·production build·Chromium 설치는 성공했고 E2E 48개 통과/1개 실패였다. PR의 deploy skipped는 workflow 조건에 따른 정상 동작이다. Node 20 action 경고는 이번 실패 원인이 아니다.
+- 원인/수정: e2e/redesign.spec.ts의 비교/이동 검사에서 900px 리사이즈 직후 React/matchMedia 상태 갱신을 기다리지 않고 aria-expanded를 한 번 읽어 토글 여부를 결정했다. CI에서 한쪽 패널만 열려 Stage 폭이 576px로 남아 기존 <500px 관문에 실패했다. 두 패널 각각 자동 접기(false)를 기다린 뒤 열기(true)를 확인하도록 바꿨다. 폭·pan 30/20·좌표·출력 기대값과 timeout은 완화하지 않는다. 앱의 반응형 동작은 변경하지 않는다.
+- 별도 발견/수정: 수정 검사를 단독 반복할 때 Chromium은 3회 통과했으나 Edge 3회가 콘솔 오류 관문에서 실패했다. trace에서 URL이 /favicon.ico인 404를 확인해 public/favicon.svg와 BASE_URL 기반 link를 추가했다. 콘솔 오류를 무시하거나 테스트에서 필터링하지 않는다. /MaskingViewer/favicon.svg로 빌드되고 실제 dist 파일도 생성됨을 확인했다.
+- 최종 로컬 검증: 타입/ESLint/Prettier/git diff --check 및 /MaskingViewer/ production build, Vitest 15파일 174개 통과. 대상 비교 E2E를 Chromium과 Edge 각각 3회 반복해 모두 통과했다. 이번 수정 후 전체 49개 suite와 Linux GitHub Actions를 새로 실행했다고 보고하지 않는다.
+- 변경 파일: e2e/redesign.spec.ts, index.html, public/favicon.svg(신규), docs/PROGRESS.md. 원본 좌표·렌더링·출력 엔진·패널 정책·workflow 변경 없음. 후속 사용자 요청에 따라 수정 사항을 re-design에 커밋·push한다. main 병합과 실제 배포는 수행하지 않는다. 새 CI 결과는 별도로 확인한다. 순차 개발의 다음 단계는 Redesign Phase 6이다.
+
+## 이전 작업 — Redesign Phase 5: Split-View 보완 완료 (2026-12-22)
+
+- 기준: re-design / d3c75c0, 시작 시 작업 트리 깨끗함. PROJECT/AGENTS/진행·결정 문서, UI_REDESIGN 12절과 Phase 5, Viewer/SplitHandle/색상·마스킹 hook/캐시/출력 및 기존 비교 검사를 대조했다. Phase 5만 진행하며 Phase 6 이후 새 작업은 시작하지 않는다. 후속 사용자 요청에 따라 검증한 변경을 re-design에 커밋하고 origin/re-design으로 push한다. main 병합과 운영 배포는 수행하지 않는다.
+- 기존 구현 재사용: Edit/Result/Split, 기본 50%·0–100%, 단일 Canvas와 화면 clip, 공유 회전/반전/색상·zoom/pan, 페이지별 상태와 UI 전용 split, 모든 저장 마스킹의 결과 표시, 기존 안전 경계 및 독립된 Export Pipeline. 이 기능을 다시 구축하지 않는다. 런타임 패키지·Adapter·엔진·Worker·배포 설정은 유지한다.
+- 구현: 두 Group의 표시 변환 객체 공유; 모드 전환 시 미완료 영역·이동 드래그와 포인터 캡처 정리; SplitHandle 기본 버튼/주 포인터·pointerId별 종료 처리와 Esc 복원; 50% 복원·보정 유지/PDF 기준 안내·끝점 라벨을 overlay로 제공한다. Stage 크기와 원본 좌표·완료된 편집·history는 그대로 유지한다.
+- 결과 표시 일치: Result/비교 Inspector는 모든 저장 마스킹이 보인다고 안내하며 편집 전용 숨김 안내와 토글은 표시하지 않는다. Edit로 돌아가면 저장된 숨김 설정을 그대로 사용한다. 기존 disabled fieldset, 캔버스 수정/삭제 차단과 출력 시 숨김 무시 정책은 유지한다.
+- 기준 검증: 타입/ESLint/production build, Vitest 15파일 170개 및 관련 Chromium 7개 통과. 수정 전 회귀 2개는 예상대로 실패했다. 모드 전환 후 미완료 영역이 저장되어 영역 2가 생겼고, 우클릭 이동으로 split이 50→60이 됐다. 이를 수정한 후 관련 마스킹/비교 Chromium 13개와 보완한 비교 9개가 통과했다.
+- 단위/정적 검사: 포인터 ID 격리·기본 버튼·Esc 복원 3개와 결과 안내/편집 숨김 보존 1개를 추가해 총 174개가 통과했다. 중간에 신규 Testing Library 검사에 Playwright의 exact 옵션을 넣어 타입 검사/build가 중단됐고 옵션 제거 후 타입·ESLint/build를 재통과했다. 기존 커밋의 README/PROGRESS 포맷 경고 2개도 이번 문서 갱신 때 정리하고 전체 포맷 검사를 통과했다.
+- 리소스 표본: 색상 반전을 적용한 PNG에서 분할 0–100% 이동/50% 복원과 Edit/Result/Split 전환을 10회 반복했다. Canvas 생성 11→11, Worker 1→1, Image 3→3, Stage Canvas 동일 노드·Stage 크기 불변을 확인했다. 생성 횟수는 누적 계측이며 활성 메모리 사용량이 아니다. docs/screenshots/phase-5-comparison/resources.json에 표본을 저장한다.
+- 신규 E2E: e2e/split-view.spec.ts의 5개 흐름으로 미완료 마스크·진행 중 pan 전환, 보조 버튼/Esc, 반복 처리 자원, PDF/끝점/Light/Dark/모바일을 검사한다. 기존 비교 검사는 숨긴 마스킹·회전/반전/보정·출력 픽셀 독립성과 파일/페이지 전환을 계속 검사한다. 최종 타입/ESLint/Prettier/git diff --check 및 /MaskingViewer/ production build, Vitest 15파일 174개, Chromium 전체 49개(1.6분)와 Edge 전체 49개(1.8분)가 모두 통과했다. 출력 픽셀/구조·재개방·접근성·대용량/Worker 회귀를 포함하며 실제 운영 배포 검사는 아니다.
+- 실제 화면: split-light, split-dark, result-dark, split-mobile 4개 캡처를 새 폴더에 보관한다. Light/모바일 화면을 직접 열어 문서 정렬·divider·라벨·복원 버튼·PDF 기준 안내와 읽기 전용 표시를 확인했다. 과거 개발 Phase 5 캡처와 충돌하지 않도록 CAPTURE_REDESIGN_PHASE5를 사용한다.
+- 변경 파일: src/components/viewer/DocumentViewer.tsx, SplitHandle.tsx; src/hooks/useMaskGesture.ts; src/components/masking/MaskPanel.tsx, src/components/sidebar/PropertiesPanel.tsx, src/app/styles.css; src/tests/presentation.test.tsx, MaskPanel.test.tsx; e2e/split-view.spec.ts(신규); README.md, docs/PROGRESS.md, docs/DECISIONS.md 및 새 캡처/계측 JSON. PROJECT.md/AGENTS.md/UI_REDESIGN.md는 변경하지 않는다.
+- 알려진 제약: PDF 경계는 150 DPI 미리보기이며 다른 출력 DPI/JPEG와 모든 경계 픽셀의 동일성을 보장하지 않는다. 실제 Firefox/Safari·터치 기기/스크린리더 신규 검증과 전체 native/GPU 메모리 측정은 하지 않았다. 다중 포인터 단위 검사는 합성 이벤트이며 실제 멀티터치 기기 검증으로 보고하지 않는다. 이전 Firefox 및 포맷/메모리 제약 기록은 유지한다.
+- 다음 단계: Redesign Phase 6 UX 및 디자인 완성도 개선. 이번 변경의 커밋·push는 후속 사용자 요청에 따라 진행하며 실제 배포는 별도 요청 전 수행하지 않는다.
+
+## 이전 작업 — Redesign Phase 4: 기존 편집 기능 UI 재배치 완료 (2026-12-21)
+
+- 기준: re-design / 8a9ea0e, 시작 시 작업 트리 깨끗함. PROJECT/AGENTS/UI_REDESIGN 및 기존 진행·결정 기록과 편집/출력/테스트 코드를 대조했다. 이번 범위는 Phase 4이며 Phase 5 이후 새 기능을 시작하지 않는다. 후속 사용자 요청에 따라 검증한 변경을 re-design에 커밋하고 origin/re-design으로 push한다. main 병합과 실제 배포는 수행하지 않는다.
+- 재사용: 기존 파일/페이지 전환·지연 썸네일·마스킹 목록/원본 좌표 속성·Inspector 3개 탭·상태줄 페이지/배율·Undo/Redo·업로드 오류/로딩/취소 경로가 이미 연결되어 있어 다시 구현하지 않는다. 새 엔진/패키지/Worker/포맷/배포 설정 없음.
+- 구현: 파일 형식 아이콘과 메타데이터 정렬, 썸네일의 실제 마스킹 개수, 미선택 속성 안내, 회전/반전/색상/복원 그룹, 확대 한도 버튼 상태, 간결한 업로드 안내. 출력은 native modal dialog로 바꾸어 형식·페이지 범위·DPI·예상 페이지/ZIP 요약과 기존 제약/진행/오류를 유지하고 본문 스크롤·고정 동작 버튼을 제공한다.
+- 키보드: 열 때 형식으로 이동, Tab/Shift+Tab 순환, 닫은 뒤 트리거 복원, 처리 중 Escape는 취소/대기 중 Escape는 닫기. 모달 및 기존 전역 핸들러에서 배경 Undo/Redo/Delete/Escape를 차단한다. 문서 편집 화면의 기존 단축키와 좌표·편집 이력·출력 엔진 정책은 유지한다.
+- 변경 전 기준: 타입/ESLint/build, Vitest 15파일 170개와 관련 Chromium 7개 통과. 중간 타입/ESLint/170개 단위 검사도 통과했다.
+- 중간 실패/수정: 관련 17개 실행에서 15개 통과/2개 실패했다. 하나는 native Tab이 브라우저 UI로 빠지는 경계로 명시적인 양방향 포커스 순환을 추가했다. 다른 하나는 모바일 출력 테스트가 이전 region 역할을 찾던 문제로 실제 dialog 역할로 갱신했다. 픽셀/좌표 기대값은 완화하지 않았다. 수정 후 편집 UI·출력 Chromium 9개가 모두 통과했다.
+- 전체 검사 중 추가 수정: 첫 Chromium 전체 실행은 38개 통과/6개 실패였다. TIFF 6개 사례 모두 디코딩·페이지 이동·픽셀 검사는 통과했고, 파일 닫기 후 이전 업로드 제목을 찾는 마지막 UI 검사만 실패했다. 새 제목의 정확한 accessible name으로 변경했다. 캡처 환경 변수는 과거 개발 Phase 4 이미지와 충돌하지 않도록 CAPTURE_REDESIGN_PHASE4로 분리하고 자동 생성으로 바뀐 과거 이미지는 기준 커밋 내용으로 복원했다.
+- 신규 검증: e2e/editor-controls.spec.ts의 3개 흐름이 파일/페이지 전환과 보정 Undo/Redo·원본 마스킹 좌표·포커스·단축키 격리·모바일 390×844 및 390×568·Escape 취소 후 선택 유지/다운로드 미발생을 검사한다. 최종 타입/ESLint/Prettier/git diff --check, /MaskingViewer/ production build 및 Vitest 15파일 170개가 통과했다. 접근성·영구 출력·지연 렌더링·메모리/Worker 회귀를 포함한 Chromium 전체 44개(1.5분), Edge 전체 44개(1.5분)가 모두 통과했다. 실제 운영 배포 검사가 아니라 로컬 production 서브경로 검사다.
+- 화면: docs/screenshots/phase-4-controls/에 빈 화면·마스킹 속성·보정 Light/Dark·문서 정보·출력 Light·모바일 Dark 7개를 보관한다. 빈 화면/보정 Dark/출력 Light·모바일 Dark를 직접 열어 그룹 구분, 요약, 버튼 노출, 글자 잘림과 스크롤 배치를 검토했다. 초기 업로드 문장 끝의 한 글자 줄바꿈을 발견해 keep-all을 적용했다.
+- 변경 파일: src/app/App.tsx, src/app/styles.css, src/components/dialogs/ExportPanel.tsx, src/components/sidebar/DocumentPanel.tsx, src/components/toolbar/EditToolbar.tsx, src/components/masking/MaskPanel.tsx, src/hooks/useMaskGesture.ts; e2e/editor-controls.spec.ts(신규), e2e/documents.spec.ts, e2e/export.spec.ts; README.md, docs/PROGRESS.md, docs/DECISIONS.md 및 docs/screenshots/phase-4-controls/*.png 7개. PROJECT.md/AGENTS.md/UI_REDESIGN.md/core/adapters/workers/의존성/배포 설정과 과거 캡처는 유지한다.
+- 알려진 제한: 실제 Safari/Firefox/터치 기기/스크린리더와 전체 native/GPU 메모리의 새 검증 없음. 기존 포맷 제한, PDF 미리보기/출력 DPI 차이, Worker fallback 한도는 유지한다. 아래의 과거 미해결 호환성 기록도 유지한다.
+- 다음 단계: Redesign Phase 5 Split-View. 과거에 구현된 비교 기능을 먼저 대조하고 필요한 개선만 진행한다. Phase 4 커밋·push는 후속 사용자 요청 범위이며 운영 배포는 별도 요청 전 수행하지 않는다.
+
+## 이전 작업 — Redesign Phase 3: 전체 레이아웃 개선 완료 (2026-12-18)
 
 - 범위: 기존 Header/도구 레일/Explorer/Viewer/Inspector/Statusbar를 재사용한 레이아웃 개선. Phase 4 이후 기능은 이번 작업에서 시작하지 않는다. 작업 브랜치 `re-design`. 후속 사용자 요청에 따라 Phase 3 변경을 커밋하고 origin/re-design으로 push한다. main 병합과 실제 배포 작업은 범위에 포함하지 않는다.
 - 구현: 한 줄 데스크톱 헤더와 긴 파일명 title, CSS Grid 너비 변수 통합, 좁은 데스크톱의 자동 패널 접기, 수동 선택 우선 유지, 상단 패널 토글과 aria-controls, 모바일 sticky 도구 레일. 패널 DOM/portal과 원본 좌표·편집·이력·출력 엔진은 유지한다.
