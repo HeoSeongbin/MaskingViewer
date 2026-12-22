@@ -429,8 +429,10 @@ test('comparison shares rotation, flips, color, zoom and pan, and isolates file/
   // Keep the image larger than the viewport for the pan regression.
   for (const name of ['문서 패널 표시 전환', '속성 패널 표시 전환']) {
     const toggle = page.getByRole('button', { name });
-    if ((await toggle.getAttribute('aria-expanded')) === 'false')
-      await toggle.click();
+    // matchMedia updates React asynchronously after the viewport changes.
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   }
   const stage = page.locator('.document-stage');
   await expect(stage).toHaveAttribute('data-zoom', '8');

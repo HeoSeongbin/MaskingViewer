@@ -2,7 +2,16 @@
 
 최종 갱신: 2026-12-22 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
 
-## 현재 작업 — Redesign Phase 5: Split-View 보완 완료 (2026-12-22)
+## 현재 작업 — PR #2 CI 실패 분석 및 테스트 동기화 보완 (2026-12-22)
+
+- 원격 조회: origin/main=450ba82는 PR #1의 병합 커밋이며 re-design의 d3c75c0/567a7ee가 이후 2개 커밋이다. 따라서 GitHub의 2 ahead / 1 behind는 정상적인 분기 이력이다. git fetch만 수행했고 main 병합/rebase나 브랜치 재작성은 하지 않았다.
+- 실패 증거: [Actions 50954289613](https://github.com/HeoSeongbin/MaskingViewer/actions/runs/50954289613), build job 157301084656. npm ci·타입·ESLint·포맷·단위·production build·Chromium 설치는 성공했고 E2E 48개 통과/1개 실패였다. PR의 deploy skipped는 workflow 조건에 따른 정상 동작이다. Node 20 action 경고는 이번 실패 원인이 아니다.
+- 원인/수정: e2e/redesign.spec.ts의 비교/이동 검사에서 900px 리사이즈 직후 React/matchMedia 상태 갱신을 기다리지 않고 aria-expanded를 한 번 읽어 토글 여부를 결정했다. CI에서 한쪽 패널만 열려 Stage 폭이 576px로 남아 기존 <500px 관문에 실패했다. 두 패널 각각 자동 접기(false)를 기다린 뒤 열기(true)를 확인하도록 바꿨다. 폭·pan 30/20·좌표·출력 기대값과 timeout은 완화하지 않는다. 앱의 반응형 동작은 변경하지 않는다.
+- 별도 발견/수정: 수정 검사를 단독 반복할 때 Chromium은 3회 통과했으나 Edge 3회가 콘솔 오류 관문에서 실패했다. trace에서 URL이 /favicon.ico인 404를 확인해 public/favicon.svg와 BASE_URL 기반 link를 추가했다. 콘솔 오류를 무시하거나 테스트에서 필터링하지 않는다. /MaskingViewer/favicon.svg로 빌드되고 실제 dist 파일도 생성됨을 확인했다.
+- 최종 로컬 검증: 타입/ESLint/Prettier/git diff --check 및 /MaskingViewer/ production build, Vitest 15파일 174개 통과. 대상 비교 E2E를 Chromium과 Edge 각각 3회 반복해 모두 통과했다. 이번 수정 후 전체 49개 suite와 Linux GitHub Actions를 새로 실행했다고 보고하지 않는다.
+- 변경 파일: e2e/redesign.spec.ts, index.html, public/favicon.svg(신규), docs/PROGRESS.md. 원본 좌표·렌더링·출력 엔진·패널 정책·workflow 변경 없음. 후속 사용자 요청에 따라 수정 사항을 re-design에 커밋·push한다. main 병합과 실제 배포는 수행하지 않는다. 새 CI 결과는 별도로 확인한다. 순차 개발의 다음 단계는 Redesign Phase 6이다.
+
+## 이전 작업 — Redesign Phase 5: Split-View 보완 완료 (2026-12-22)
 
 - 기준: re-design / d3c75c0, 시작 시 작업 트리 깨끗함. PROJECT/AGENTS/진행·결정 문서, UI_REDESIGN 12절과 Phase 5, Viewer/SplitHandle/색상·마스킹 hook/캐시/출력 및 기존 비교 검사를 대조했다. Phase 5만 진행하며 Phase 6 이후 새 작업은 시작하지 않는다. 후속 사용자 요청에 따라 검증한 변경을 re-design에 커밋하고 origin/re-design으로 push한다. main 병합과 운영 배포는 수행하지 않는다.
 - 기존 구현 재사용: Edit/Result/Split, 기본 50%·0–100%, 단일 Canvas와 화면 clip, 공유 회전/반전/색상·zoom/pan, 페이지별 상태와 UI 전용 split, 모든 저장 마스킹의 결과 표시, 기존 안전 경계 및 독립된 Export Pipeline. 이 기능을 다시 구축하지 않는다. 런타임 패키지·Adapter·엔진·Worker·배포 설정은 유지한다.
