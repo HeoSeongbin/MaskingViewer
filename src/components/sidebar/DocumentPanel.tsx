@@ -143,6 +143,7 @@ export function DocumentPanel({ onOpen }: { onOpen?: () => void }) {
               className="icon-button"
               onClick={() => void closeDocument(doc.id)}
               aria-label={`${doc.name} 닫기`}
+              title={`${doc.name} 닫기`}
             >
               <X size={14} />
             </button>

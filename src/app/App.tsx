@@ -19,6 +19,7 @@ import { DocumentPanel } from '../components/sidebar/DocumentPanel';
 import { PropertiesPanel } from '../components/sidebar/PropertiesPanel';
 import { PageNavigation } from '../components/toolbar/PageNavigation';
 import { ExportPanel } from '../components/dialogs/ExportPanel';
+import { clearPageMasks } from '../features/masking/maskActions';
 import {
   uploadFiles,
   cancelUpload,
@@ -127,6 +128,7 @@ export function App() {
               </button>
               <button
                 className="text-button compare-button"
+                title="마스킹 전후 비교 · 이미지 보정은 유지"
                 disabled={!active}
                 aria-pressed={mode === 'split'}
                 onClick={() =>
@@ -143,21 +145,15 @@ export function App() {
                 title="현재 페이지 마스킹 초기화"
                 aria-label="현재 페이지 마스킹 초기화"
                 disabled={!active || !edit.masks.length || mode !== 'edit'}
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      '현재 페이지의 모든 마스킹을 삭제할까요? 실행 취소로 복원할 수 있습니다.',
-                    )
-                  ) {
-                    useEditStore.getState().update(currentKey, { masks: [] });
-                    useEditStore.getState().selectMask(currentKey, null);
-                  }
-                }}
+                onClick={() => clearPageMasks(currentKey)}
               >
                 <Trash2 size={17} />
               </button>
               <button
                 className="theme-button"
+                title={
+                  theme === 'light' ? '다크 모드로 변경' : '라이트 모드로 변경'
+                }
                 onClick={toggleTheme}
                 aria-label={
                   theme === 'light' ? '다크 모드로 변경' : '라이트 모드로 변경'
@@ -226,7 +222,14 @@ export function App() {
                 </ul>
                 <button
                   className="text-button"
-                  onClick={() => useDocumentStore.getState().clearErrors()}
+                  onClick={() => {
+                    useDocumentStore.getState().clearErrors();
+                    const target =
+                      window.document.querySelector<HTMLElement>(
+                        '.document-stage',
+                      ) ?? window.document.getElementById('main-content');
+                    target?.focus({ preventScroll: true });
+                  }}
                 >
                   오류 안내 닫기
                 </button>
@@ -285,12 +288,7 @@ export function App() {
                   ? '문서 편집 준비됨'
                   : '문서 열기 대기'}
             </span>
-            {active && (
-              <PageNavigation
-                key={`${active.id}:${active.currentPage}`}
-                document={active}
-              />
-            )}
+            {active && <PageNavigation key={active.id} document={active} />}
             <div id="zoom-controls" />
             <span>
               <span id="page-info" />

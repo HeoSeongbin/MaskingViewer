@@ -9,7 +9,10 @@ import {
   ZoomOut,
   Maximize,
   MoveHorizontal,
+  SlidersHorizontal,
+  FileSearch,
 } from 'lucide-react';
+import { useRevealInspector } from '../layout/WorkspacePanelsContext';
 import { useWorkspaceStore } from '../../stores/workspaceStore';
 import { useEditStore, DEFAULT_EDIT } from '../../stores/editStore';
 import type { PageEdit } from '../../stores/editStore';
@@ -71,6 +74,7 @@ export function EditToolbar({
   const edit = useEditStore((state) => state.pages[pageId] ?? DEFAULT_EDIT);
   const tool = useEditStore((state) => state.tool);
   const mode = useWorkspaceStore((state) => state.mode);
+  const revealInspector = useRevealInspector();
   const update = (patch: Partial<PageEdit>) =>
     useEditStore.getState().update(pageId, patch);
   const fit = (mode: Viewport['mode']) =>
@@ -181,6 +185,30 @@ export function EditToolbar({
               onClick={() => fit('width')}
             >
               <MoveHorizontal size={18} />
+            </button>
+          </div>
+          <div className="tool-group" role="group" aria-label="속성 바로가기">
+            <button
+              title="이미지 보정 열기 · 회전·반전·색상"
+              aria-label="이미지 보정 열기"
+              aria-controls="panel-adjustments"
+              onClick={() => {
+                useWorkspaceStore.getState().setInspector('adjustments');
+                revealInspector();
+              }}
+            >
+              <SlidersHorizontal size={18} />
+            </button>
+            <button
+              title="문서 정보 열기 · 파일·페이지·해상도"
+              aria-label="문서 정보 열기"
+              aria-controls="panel-info"
+              onClick={() => {
+                useWorkspaceStore.getState().setInspector('info');
+                revealInspector();
+              }}
+            >
+              <FileSearch size={18} />
             </button>
           </div>
         </div>,

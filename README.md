@@ -40,6 +40,10 @@ Phase 2 검증은 타입·ESLint·Prettier·production build, 단위 **170개**,
 
 [Split Light](docs/screenshots/phase-5-comparison/split-light.png) · [Split Dark](docs/screenshots/phase-5-comparison/split-dark.png) · [Result](docs/screenshots/phase-5-comparison/result-dark.png) · [모바일](docs/screenshots/phase-5-comparison/split-mobile.png). PDF는 150 DPI 기준 미리보기이며 파일은 기존 Export Pipeline에서 별도로 합성·검증합니다. 반복 조작 시 추가 처리 자원이 생성되지 않는 검사와 [계측 표본](docs/screenshots/phase-5-comparison/resources.json)을 추가했습니다. 전체 native/GPU 메모리 수치와는 구분합니다. 타입·ESLint·포맷·production build, 단위 174개와 Chromium·Edge 전체 E2E 각 49개가 통과했습니다. 상세 결과는 PROGRESS에 기록하며 다음 순차 단계는 Phase 6입니다. Phase 5 변경은 후속 요청에 따라 re-design에 커밋·push하며, main 병합과 운영 배포는 수행하지 않습니다.
 
+**Redesign Phase 6 — UX 및 접근성**에서는 왼쪽 도구의 **이미지 보정 열기 / 문서 정보 열기**로 접힌 Inspector를 바로 펼칠 수 있습니다. 페이지 번호 오류는 입력 옆에 연결된 안내로 표시하고 Esc로 현재 번호를 복원합니다. 페이지를 바꿔도 이동 폼을 재생성하지 않으며 경계에서는 이전/다음을 비활성화하고 번호 입력에 포커스를 유지합니다. 헤더와 속성 패널의 전체 마스킹 삭제는 같은 확인 절차를 거치며 Undo로 복원할 수 있습니다. 색상 처리 오류에는 보정 설정으로 복구하는 동선을 제공하고 업로드 오류를 닫으면 작업 영역으로 포커스를 돌려줍니다.
+
+[페이지 입력 오류](docs/screenshots/phase-6-ux/page-error-light.png) · [모바일 오류 안내](docs/screenshots/phase-6-ux/page-error-mobile.png) · [좁은 화면 Inspector](docs/screenshots/phase-6-ux/compact-inspector.png) · [색상 오류 복구](docs/screenshots/phase-6-ux/color-error-dark.png) · [처리 중](docs/screenshots/phase-6-ux/processing-dark.png). 실제 처리 상태와 기존 Light/Dark 토큰을 사용하며 문서 처리·마스킹·출력 엔진은 유지합니다. 타입·ESLint·포맷·production build, 단위 176개와 Chromium·Edge 전체 E2E 각 53개가 통과했습니다. 상세 결과는 PROGRESS에 기록합니다. Phase 6 변경은 후속 요청에 따라 re-design에 커밋·push하며, main 병합과 운영 배포는 수행하지 않습니다. 다음 단계는 Phase 7입니다.
+
 마스킹 탭은 **영역 목록 → 선택 영역의 원본 좌표 속성 → 색상·표시 설정** 순서입니다. 목록 행의 휴지통 버튼으로 바로 삭제하고 Undo로 복원할 수 있습니다. 다른 영역을 삭제해도 현재 선택은 유지합니다. 결과·분할 비교에서는 이 삭제 버튼도 비활성화됩니다.
 
 헤더에는 파일 열기·Undo/Redo·비교·현재 페이지 마스킹 초기화·테마·다운로드를 배치합니다. 왼쪽 세로 도구에서 선택·사각형 마스킹·좌표 확인·손 도구·확대/축소·화면/너비 맞춤을 사용합니다. 파일과 페이지는 문서 탐색기에서, 마스킹 속성·회전/반전/색상·문서 정보는 오른쪽 Inspector의 세 탭에서 관리합니다. 하단에서 페이지 번호와 배율을 직접 입력하거나 배율 슬라이더를 조작합니다. 양쪽 패널을 접으면 Viewer가 남은 공간을 사용합니다.

@@ -192,6 +192,7 @@ test('mask colors, hiding, properties, reset and clear preserve safety and origi
     page.getByRole('complementary', { name: '속성 패널' }),
   ).toContainText('원본은 유지되며 다운로드 시 새 픽셀로 마스킹을 적용합니다');
   await page.getByRole('tab', { name: '마스킹', exact: true }).click();
+  page.once('dialog', (dialog) => dialog.accept());
   await page
     .getByRole('button', { name: '현재 페이지 마스킹 전체 삭제', exact: true })
     .click();

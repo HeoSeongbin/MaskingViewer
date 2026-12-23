@@ -1,8 +1,21 @@
 # 개발 진행 상태
 
-최종 갱신: 2026-12-22 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
+최종 갱신: 2026-12-23 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
 
-## 현재 작업 — PR #2 CI 실패 분석 및 테스트 동기화 보완 (2026-12-22)
+## 현재 작업 — Redesign Phase 6: UX 및 디자인 완성도 개선 완료 (2026-12-23)
+
+- 기준: re-design / 2019f19, 시작 시 작업 트리 깨끗함. PROJECT/AGENTS/진행·결정 문서, UI_REDESIGN 18절·Phase 6 및 현재 UI/상태/회귀 검사를 대조했다. 기존 구조와 기능을 재사용하고 Phase 7 이후의 별도 작업은 시작하지 않는다. 후속 사용자 요청에 따라 검증한 Phase 6 변경을 re-design에 커밋하고 origin/re-design으로 push한다. main 병합과 실제 배포는 수행하지 않는다.
+- 구현: 좁은 화면에서도 Inspector의 기존 보정/문서 정보 탭을 직접 여는 도구; 패널 local state 콜백 context; 페이지 입력 오류의 ARIA 연결/입력 포커스/Esc 복원/외부 페이지 전환 시 오류 해제; 경계 이전·다음 disabled와 번호 입력 포커스; 오류 말풍선으로 footer/Viewer 높이 유지; 헤더·파일·페이지 도구 title 보완.
+- 안전한 작업 흐름: 마스킹 전체 삭제 두 진입점을 같은 native confirm+단일 Undo 동작으로 통합했다. 취소 시 영역·선택·history를 유지한다. 행 삭제/키보드 삭제/비교·결과에서의 수정 차단은 유지한다. 오류 안내 닫기 후 Stage 또는 빈 화면 main으로 포커스를 복원한다. 색상 실패에는 기존 보정 탭의 복원 제어로 이동하는 동선을 제공하고 렌더링 실패에는 페이지/문서 재열기 안내를 추가했다.
+- 상태/디자인: 기존 Light/Dark 토큰·간격·본문 크기를 재사용한다. 실제 작업의 aria-busy와 Loading/Processing 안내를 구조화하고 새 애니메이션·진행률·Toast를 만들지 않는다. Phase 4의 간결한 Empty, 실제 Export 성공/실패/취소, Phase 5의 읽기 전용 비교/복원 상태를 유지한다. 데이터 처리/마스킹 좌표/색상/출력/캐시/Worker와 의존성/배포 설정은 변경하지 않는다.
+- 기준 검사: 타입/ESLint/production build, Vitest 15파일 174개, 관련 Chromium 편집/비교 12개 통과. 초기 UX/문서/마스킹 19개도 통과했다. 추가 경계 포커스 검사에서 UX 4개 중 3개 통과/1개 실패했고, 페이지마다 PageNavigation을 재생성하던 key가 원인이었다. 파일 ID 단위로 유지하고 페이지 변경 구독으로 입력/오류를 초기화해 수정 후 관련 19개를 다시 통과했다. 신규 검사 파일들의 Prettier 줄바꿈 경고도 수정해 전체 포맷 검사를 통과했다.
+- 신규 검사: src/tests/maskActions.test.ts 2개(취소 불변성/한 단계 삭제 및 Undo), e2e/workspace-ux.spec.ts 4개(오류 ARIA·Esc·외부/경계 페이지·footer 불변, 두 삭제 확인, 좁은 화면/색상 복구/업로드 오류 포커스, 실제 Worker 처리 상태). axe를 빈 화면·입력 오류·Light/Dark 처리 실패·복구 상태·모바일에서 실행한다. 최종 타입/ESLint/Prettier/git diff --check 및 /MaskingViewer/ production build, 단위 16파일 176개, Chromium 전체 53개(1.8분)와 Edge 전체 53개(1.8분)가 모두 통과했다. 원본 좌표·회전/반전/색상·Undo/Redo·파일 출력 픽셀/PDF 구조·재개방·대용량/Worker·기존 viewport/대비/포커스 관문을 포함하며 운영 배포 검사는 아니다.
+- 실제 브라우저 검토: docs/screenshots/phase-6-ux/에 빈 화면 Light/Dark, 페이지 오류 Light/Dark/모바일, 900px Inspector, 색상 실패 Light/Dark, 업로드 오류, 처리 중 Light/Dark 11개를 새로 보관한다. 모바일 오류 말풍선, 좁은 화면의 복구 동선, 처리 중 Dark 화면을 직접 열어 잘림/정렬/포커스/정보 밀도와 한국어 문구를 확인했다. 전체 suite의 기존 viewport 검사는 2560/1920/1600/1366/1280/1100/900px 및 390px를 유지한다. 캡처는 CAPTURE_REDESIGN_PHASE6을 사용해 과거 개발 Phase 6과 분리한다.
+- 변경 파일: src/components/layout/WorkspacePanelsContext.ts(신규), WorkspaceLayout.tsx; src/features/masking/maskActions.ts(신규); src/components/toolbar/PageNavigation.tsx, EditToolbar.tsx; src/components/masking/MaskPanel.tsx, sidebar/DocumentPanel.tsx, viewer/DocumentViewer.tsx; src/app/App.tsx, styles.css; src/tests/maskActions.test.ts(신규), e2e/workspace-ux.spec.ts(신규), e2e/masking.spec.ts; README.md, docs/PROGRESS.md, docs/DECISIONS.md 및 새 캡처. PROJECT.md/AGENTS.md/UI_REDESIGN.md와 기존 사용자 변경은 보존한다.
+- 알려진 제약: 실제 Safari/Firefox·스크린리더·터치 기기 및 Linux 원격 CI의 신규 검증은 하지 않았다. 이전 포맷/미리보기 DPI/브라우저 native 메모리 제약은 유지한다. 이번 단계에서 이전 원격 CI 결과를 새 성공 결과로 바꾸어 보고하지 않는다.
+- 다음 단계: Redesign Phase 7 회귀 테스트 및 문서화. 원격 push와 실제 배포는 별도 요청 전 진행하지 않는다.
+
+## 이전 작업 — PR #2 CI 실패 분석 및 테스트 동기화 보완 (2026-12-22)
 
 - 원격 조회: origin/main=450ba82는 PR #1의 병합 커밋이며 re-design의 d3c75c0/567a7ee가 이후 2개 커밋이다. 따라서 GitHub의 2 ahead / 1 behind는 정상적인 분기 이력이다. git fetch만 수행했고 main 병합/rebase나 브랜치 재작성은 하지 않았다.
 - 실패 증거: [Actions 50954289613](https://github.com/HeoSeongbin/MaskingViewer/actions/runs/50954289613), build job 157301084656. npm ci·타입·ESLint·포맷·단위·production build·Chromium 설치는 성공했고 E2E 48개 통과/1개 실패였다. PR의 deploy skipped는 workflow 조건에 따른 정상 동작이다. Node 20 action 경고는 이번 실패 원인이 아니다.

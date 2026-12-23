@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
+import { clearPageMasks } from '../../features/masking/maskActions';
 import { DEFAULT_EDIT, useEditStore } from '../../stores/editStore';
 import type { Size } from '../../core/geometry/transformMatrix';
 import {
@@ -191,14 +192,7 @@ export function MaskPanel({
       {error && <p role="alert">{error}</p>}
 
       {edit.masks.length > 0 && (
-        <button
-          className="text-button"
-          onClick={() => {
-            const state = useEditStore.getState();
-            state.update(pageId, { masks: [] });
-            state.selectMask(pageId, null);
-          }}
-        >
+        <button className="text-button" onClick={() => clearPageMasks(pageId)}>
           현재 페이지 마스킹 전체 삭제
         </button>
       )}
