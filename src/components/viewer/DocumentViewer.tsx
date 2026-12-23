@@ -24,6 +24,7 @@ import {
 } from '../../core/geometry/coordinateTransform';
 import type { Point } from '../../core/geometry/transformMatrix';
 import { EditToolbar } from '../toolbar/EditToolbar';
+import { useRevealInspector } from '../layout/WorkspacePanelsContext';
 import { useWorkspaceStore } from '../../stores/workspaceStore';
 import { SplitHandle } from './SplitHandle';
 import { rasterMaskBounds } from '../../core/masking/rasterMaskBounds';
@@ -41,6 +42,7 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
   const mode = useWorkspaceStore((state) => state.mode);
   const split = useWorkspaceStore((state) => state.split);
   const comparisonInfoId = useId();
+  const revealInspector = useRevealInspector();
   const preview = useColorPreview(page?.canvas, edit);
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ pointerId: number; point: Point; pan: Point } | null>(
@@ -271,13 +273,30 @@ export function DocumentViewer({ document }: { document: DocumentModel }) {
         data-mode={mode}
       >
         {errorMessage ? (
-          <p role="alert" className="render-error">
-            {errorMessage}
-          </p>
+          <div className="render-error">
+            <p role="alert">{errorMessage}</p>
+            {preview.error ? (
+              <button
+                onClick={() => {
+                  useWorkspaceStore.getState().setInspector('adjustments');
+                  revealInspector();
+                }}
+              >
+                이미지 보정에서 복구
+              </button>
+            ) : (
+              <p className="muted">
+                다른 페이지를 선택하거나 문서를 닫고 다시 열어주세요.
+              </p>
+            )}
+          </div>
         ) : !page || !preview.canvas ? (
-          <p className="render-status" role="status">
-            {page ? '색상 처리 중…' : '페이지 렌더링 중…'}
-          </p>
+          <div className="render-status" role="status">
+            <strong>{page ? '색상 처리 중…' : '페이지 렌더링 중…'}</strong>
+            <p className="muted">
+              파일은 브라우저 안에서 처리합니다. 잠시 기다려주세요.
+            </p>
+          </div>
         ) : (
           <Stage width={size.width} height={size.height}>
             <Layer listening={false}>
