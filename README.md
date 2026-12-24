@@ -4,10 +4,6 @@ React + TypeScript로 만든 브라우저 문서 편집·영구 마스킹 도구
 
 [웹 애플리케이션](https://heoseongbin.github.io/MaskingViewer/) · [소스 코드](https://github.com/HeoSeongbin/MaskingViewer) · [아키텍처](docs/ARCHITECTURE.md)
 
-기존 **v0.3.0**의 개발 Phase 1–7과 과거 공개 배포 검증은 [PROGRESS.md](docs/PROGRESS.md)에 기록합니다. 현재 `re-design`의 UI 개선은 별도 작업이며 최종 검증 범위는 [REDESIGN_VALIDATION.md](docs/REDESIGN_VALIDATION.md)를 기준으로 합니다.
-
-리디자인은 **`re-design` 개발 브랜치**에서 진행합니다. 아래 새 UI와 분할 비교 화면은 로컬 production 빌드로 검증한 개발 화면이며, 공개 사이트에 배포된 릴리스와 구분합니다. 이번 작업에서 원격 push나 운영 배포를 수행하지 않습니다.
-
 ![마스킹 전후 분할 비교 — 생성한 PDF fixture](docs/screenshots/redesign-final/split-light.png)
 
 ## 주요 기능과 사용 흐름
