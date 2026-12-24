@@ -21,17 +21,17 @@ flowchart TD
   FinalWorker --> Download[검증 통과 후 Blob 다운로드]
 ```
 
-| 계층      | 주요 파일                               | 책임                                                |
-| --------- | --------------------------------------- | --------------------------------------------------- |
-| UI        | src/components, src/app                 | 입력·상태·오류 표시, 레이아웃·테마                  |
-| 작업 조정 | features/file-upload/documentActions.ts | 순차 업로드, 문서 수명주기·취소                     |
-| 문서 코어 | core/document                           | 형식/크기 검사, Adapter 계약, 페이지 렌더 큐·캐시   |
-| Adapter   | adapters/pdf, tiff, raster              | 포맷별 decode, 초기 방향 정규화                     |
-| 편집      | stores/editStore.ts                     | documentId:pageIndex 상태/이력, UI 선택·숨김        |
-| Geometry  | core/geometry                           | 순수 affine 행렬, 정방향·역방향 좌표                |
-| Mask      | core/masking, hooks/useMaskGesture.ts   | 원본 좌표 영역, hit/move/resize, 한 gesture 한 이력 |
-| Output    | core/export                             | 출력 해상도, 새 픽셀, 인코딩·검증, 동시 출력 제한   |
-| Worker    | workers                                 | PDF.js/TIFF decode, 색상, 출력 합성/최종 조립       |
+| 계층      | 주요 파일                                                                | 책임                                                |
+| --------- | ------------------------------------------------------------------------ | --------------------------------------------------- |
+| UI        | src/components, src/app                                                  | 입력·상태·오류 표시, 레이아웃·테마                  |
+| 작업 조정 | features/file-upload/documentActions.ts, features/masking/maskActions.ts | 업로드/문서 수명주기·취소와 확인 가능한 전체 삭제   |
+| 문서 코어 | core/document                                                            | 형식/크기 검사, Adapter 계약, 페이지 렌더 큐·캐시   |
+| Adapter   | adapters/pdf, tiff, raster                                               | 포맷별 decode, 초기 방향 정규화                     |
+| 편집      | stores/editStore.ts                                                      | documentId:pageIndex 상태/이력, UI 선택·숨김        |
+| Geometry  | core/geometry                                                            | 순수 affine 행렬, 정방향·역방향 좌표                |
+| Mask      | core/masking, hooks/useMaskGesture.ts                                    | 원본 좌표 영역, hit/move/resize, 한 gesture 한 이력 |
+| Output    | core/export                                                              | 출력 해상도, 새 픽셀, 인코딩·검증, 동시 출력 제한   |
+| Worker    | workers                                                                  | PDF.js/TIFF decode, 색상, 출력 합성/최종 조립       |
 
 문서 바이너리/Canvas/Worker는 Zustand 이력에 넣지 않는다. Undo/Redo는 페이지별 serializable 편집 상태만 최대 100개 보관한다. 확대/pan/선택/숨김은 편집 이력과 구분한다. 파일 전환은 페이지/편집을 유지하고 문서 닫기는 adapter·편집·이력·캐시 참조를 해제한다.
 
@@ -78,6 +78,12 @@ workspaceStore가 편집/결과/분할 모드, 0–100% 분할 위치와 Inspect
 DocumentViewer는 기존 페이지/색상 Canvas를 한 번 표시하고, 같은 affine 변환을 적용한 마스킹 그룹을 화면 좌표의 clip으로 나눈다. 결과 모드에서는 모든 저장 mask를, 편집 모드에서는 기존 숨김·선택·draft 정책을 사용한다. result mask의 투영은 memo화하며 분할 위치는 재디코딩·색상 Worker 재실행·인코딩을 유발하지 않는다. split handle은 DOM slider로 키보드/포인터 이벤트를 담당하고 Viewer는 인터랙티브 자식을 포함하는 region으로 노출한다.
 
 rasterMaskBounds는 출력과 결과 미리보기의 바깥 방향 반올림·1 출력 픽셀 여백 계산을 공유한다. PDF 미리보기는 150 DPI 기준이며 최종 DPI/인코딩의 모든 픽셀을 대체하지 않는다. 실제 파일 생성은 기존 ExportPipeline을 통과하며 화면 모드·clip·zoom·pan·테마·패널 크기는 입력하지 않는다. 새 고해상도 결과 이미지를 페이지마다 보관하지 않는다.
+
+### 작업 UI와 썸네일 수명주기
+
+WorkspaceLayout은 좌우 패널의 수동 표시 선호를 로컬 상태로 관리한다. 명시적인 보정/문서 정보 바로가기는 WorkspacePanelsContext를 통해 Inspector를 열고, workspaceStore는 선택할 탭을 관리한다. 패널을 닫아도 Portal 대상 DOM은 유지한다. 페이지 이동 폼은 파일 ID로 유지하고 documentStore 페이지 변경에서 입력/오류만 초기화해 포커스 손실을 줄인다. 전체 삭제 두 경로는 features/masking/maskActions의 같은 확인/단일 Undo 작업을 사용한다.
+
+파일별 PageThumbnails는 첫 활성 preview 준비 후 목록을 유지한다. 활성 페이지가 바뀌어도 목록을 비우지 않고 기존 썸네일 DOM/Canvas를 재사용한다. 새 썸네일은 활성 preview를 기다린 뒤 160px로 요청하며 화면에는 주변 최대 7개만 둔다. 클릭한 썸네일의 화면 위치를 layout effect에서 보정하고 외부 페이지 이동은 문서 패널 안에서만 선택 항목을 드러낸다. zoom Portal의 임시 공백은 활성 문서 slot 높이로 처리해 상태줄 높이 변화가 scrollTop을 clamp하지 않게 한다. 스크롤과 패널 상태는 원본 마스킹 좌표·이력·출력 snapshot에 넣지 않는다.
 
 ### 자동 검사와 운영 배포
 

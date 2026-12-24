@@ -289,7 +289,10 @@ export function App() {
                   : '문서 열기 대기'}
             </span>
             {active && <PageNavigation key={active.id} document={active} />}
-            <div id="zoom-controls" />
+            <div
+              id="zoom-controls"
+              className={active ? 'zoom-slot-active' : undefined}
+            />
             <span>
               <span id="page-info" />
               {active?.name ?? '문서 없음'}{' '}
