@@ -42,9 +42,11 @@ test.beforeAll(async () => {
 });
 async function capture(page: Page, name: string) {
   if (process.env.CAPTURE_REDESIGN !== '1') return;
-  await mkdir('docs/screenshots/redesign', { recursive: true });
+  const output =
+    process.env.REDESIGN_SCREENSHOT_DIR || 'docs/screenshots/redesign';
+  await mkdir(output, { recursive: true });
   await page.screenshot({
-    path: `docs/screenshots/redesign/${name}.png`,
+    path: path.join(output, `${name}.png`),
     scale: 'css',
     fullPage: true,
   });

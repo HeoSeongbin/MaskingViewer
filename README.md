@@ -4,11 +4,11 @@ React + TypeScript로 만든 브라우저 문서 편집·영구 마스킹 도구
 
 [웹 애플리케이션](https://heoseongbin.github.io/MaskingViewer/) · [소스 코드](https://github.com/HeoSeongbin/MaskingViewer) · [아키텍처](docs/ARCHITECTURE.md)
 
-현재 릴리스는 **v0.3.0**입니다. Phase 1–7을 명시한 지원 범위에서 구현·검증했습니다. GitHub Actions의 실제 빌드/배포와 공개 HTTPS 사이트에서 Chromium·Edge의 이미지/PDF/TIFF 다운로드·재개방 검사를 통과했습니다. 검증한 커밋과 실행 증거는 [PROGRESS.md](docs/PROGRESS.md)에 기록합니다.
+기존 **v0.3.0**의 개발 Phase 1–7과 과거 공개 배포 검증은 [PROGRESS.md](docs/PROGRESS.md)에 기록합니다. 현재 `re-design`의 UI 개선은 별도 작업이며 최종 검증 범위는 [REDESIGN_VALIDATION.md](docs/REDESIGN_VALIDATION.md)를 기준으로 합니다.
 
 리디자인은 **`re-design` 개발 브랜치**에서 진행합니다. 아래 새 UI와 분할 비교 화면은 로컬 production 빌드로 검증한 개발 화면이며, 공개 사이트에 배포된 릴리스와 구분합니다. 이번 작업에서 원격 push나 운영 배포를 수행하지 않습니다.
 
-![마스킹 전후 분할 비교 — 생성한 PDF fixture](docs/screenshots/redesign/split-light.png)
+![마스킹 전후 분할 비교 — 생성한 PDF fixture](docs/screenshots/redesign-final/split-light.png)
 
 ## 주요 기능과 사용 흐름
 
@@ -21,6 +21,13 @@ React + TypeScript로 만든 브라우저 문서 편집·영구 마스킹 도구
 숨김은 편집 미리보기만 바꾸며 출력에는 모든 마스킹을 적용합니다. 원본 파일을 공유하는 대신 생성한 결과 파일을 사용하세요. 원본 File과 편집 세션의 정보는 유지하며 새로고침/닫기 시 편집 상태가 초기화됩니다.
 
 ### 작업 화면과 마스킹 전후 비교
+
+최종 작업 화면은 Header·세로 도구·문서 탐색기·Viewer·Inspector·상태줄로 구성됩니다. 편집/결과/분할 비교, 접이식 패널, 보정 바로가기, 키보드 입력/오류 복구와 내보내기 모달을 제공합니다. 썸네일을 선택해도 목록을 비우지 않고 선택한 위치를 유지하며, 최대 7개 지연 렌더링 정책을 유지합니다.
+
+[Light 편집](docs/screenshots/redesign-final/edit-light.png) · [Dark 비교](docs/screenshots/redesign-final/split-dark.png) · [모바일](docs/screenshots/redesign-final/layout-390.png) · [내보내기](docs/screenshots/redesign-final/export-light.png) · [스크롤 유지](docs/screenshots/thumbnail-scroll/7-pages.png). Phase 7에서 타입/빌드·단위 176개·Chromium/Edge 전체 E2E 각 55개와 루트 경로 각 3개 검사를 통과했습니다. 배포 경로·성능·제약을 포함한 결과를 [검증 문서](docs/REDESIGN_VALIDATION.md)에 기록합니다.
+
+<details>
+<summary>단계별 구현·검증 이력</summary>
 
 Redesign Phase 2에서는 **디자인 시스템**을 개선했습니다. 기존 화면 구조와 기능을 유지하면서 Light/Dark의 색상·주요 버튼 전경색, 간격, 13px 본문/입력과 11–12px 보조 글자, 제어 높이, 아이콘, 포커스·Hover·비활성 상태를 공통 CSS 토큰으로 통합했습니다. 주요 버튼은 36px, 일반 제어는 32px이며 상태줄은 compact 크기를 유지합니다. Dark의 native 제어에도 테마를 적용하고 문서 이미지·마스킹 색상은 변경하지 않습니다.
 
@@ -44,6 +51,8 @@ Phase 2 검증은 타입·ESLint·Prettier·production build, 단위 **170개**,
 
 [페이지 입력 오류](docs/screenshots/phase-6-ux/page-error-light.png) · [모바일 오류 안내](docs/screenshots/phase-6-ux/page-error-mobile.png) · [좁은 화면 Inspector](docs/screenshots/phase-6-ux/compact-inspector.png) · [색상 오류 복구](docs/screenshots/phase-6-ux/color-error-dark.png) · [처리 중](docs/screenshots/phase-6-ux/processing-dark.png). 실제 처리 상태와 기존 Light/Dark 토큰을 사용하며 문서 처리·마스킹·출력 엔진은 유지합니다. 타입·ESLint·포맷·production build, 단위 176개와 Chromium·Edge 전체 E2E 각 53개가 통과했습니다. 상세 결과는 PROGRESS에 기록합니다. Phase 6 변경은 후속 요청에 따라 re-design에 커밋·push하며, main 병합과 운영 배포는 수행하지 않습니다. 다음 단계는 Phase 7입니다.
 
+</details>
+
 마스킹 탭은 **영역 목록 → 선택 영역의 원본 좌표 속성 → 색상·표시 설정** 순서입니다. 목록 행의 휴지통 버튼으로 바로 삭제하고 Undo로 복원할 수 있습니다. 다른 영역을 삭제해도 현재 선택은 유지합니다. 결과·분할 비교에서는 이 삭제 버튼도 비활성화됩니다.
 
 헤더에는 파일 열기·Undo/Redo·비교·현재 페이지 마스킹 초기화·테마·다운로드를 배치합니다. 왼쪽 세로 도구에서 선택·사각형 마스킹·좌표 확인·손 도구·확대/축소·화면/너비 맞춤을 사용합니다. 파일과 페이지는 문서 탐색기에서, 마스킹 속성·회전/반전/색상·문서 정보는 오른쪽 Inspector의 세 탭에서 관리합니다. 하단에서 페이지 번호와 배율을 직접 입력하거나 배율 슬라이더를 조작합니다. 양쪽 패널을 접으면 Viewer가 남은 공간을 사용합니다.
@@ -58,9 +67,9 @@ Phase 2 검증은 타입·ESLint·Prettier·production build, 단위 **170개**,
 
 여기서 **마스킹 전**은 회전·색상 보정까지 제거한 완전한 원본을 뜻하지 않습니다. 결과 미리보기는 색상 처리 후 흰 배경·불투명 마스킹 및 출력과 같은 경계 확장 계산을 사용합니다. PDF 미리보기 경계는 150 DPI 기준이며 300 DPI·JPEG 인코딩의 모든 픽셀과 동일하다는 보장은 아닙니다. 최종 파일은 미리보기 Canvas를 캡처하지 않고 기존 출력 파이프라인에서 원본 해상도/선택 DPI로 새 픽셀을 생성하고 검증합니다. 테마·패널·배율·분할 위치·선택 핸들은 파일에 포함되지 않습니다.
 
-![다크 모드 분할 비교](docs/screenshots/redesign/split-dark.png)
+![다크 모드 분할 비교](docs/screenshots/redesign-final/split-dark.png)
 
-기존 UI는 [이전 릴리스 화면](docs/screenshots/release/editor-light.png), 새 보정 화면은 [이미지 보정 탭](docs/screenshots/redesign/adjustments-dark.png), 패널을 접은 화면은 [작업 영역 확장](docs/screenshots/redesign/panels-collapsed.png)에서 비교할 수 있습니다. 이전 화면은 과거 릴리스 캡처이며 이번 변경 직전에 새로 촬영한 기준 화면은 아닙니다.
+기존 UI는 [이전 릴리스 화면](docs/screenshots/release/editor-light.png), 새 보정 화면은 [이미지 보정 탭](docs/screenshots/redesign-final/adjustments-dark.png), 패널을 접은 화면은 [작업 영역 확장](docs/screenshots/redesign-final/panels-collapsed.png)에서 비교할 수 있습니다. 이전 화면은 과거 릴리스 캡처이며 이번 변경 직전에 새로 촬영한 기준 화면은 아닙니다.
 
 새 화면 캡처와 비교·출력 독립성 검사는 다음과 같이 재현합니다. 기존 전체 E2E에는 이 검사도 포함됩니다.
 
@@ -68,9 +77,11 @@ Phase 2 검증은 타입·ESLint·Prettier·production build, 단위 **170개**,
 $env:VITE_BASE_PATH = '/MaskingViewer/'
 $env:PLAYWRIGHT_CHANNEL = 'msedge'
 $env:CAPTURE_REDESIGN = '1'
+$env:REDESIGN_SCREENSHOT_DIR = 'docs/screenshots/redesign-final'
 npm run build
 npm run test:e2e -- e2e/redesign.spec.ts
 Remove-Item Env:CAPTURE_REDESIGN
+Remove-Item Env:REDESIGN_SCREENSHOT_DIR
 ```
 
 | 기능        | 지원                                                                   |
@@ -212,6 +223,8 @@ PDF는 새 문서에 처리된 이미지밖에 넣지 않습니다. 원본 PDF �
 
 ## 성능과 검증 결과
 
+Redesign 최종 검증의 기준은 [REDESIGN_VALIDATION.md](docs/REDESIGN_VALIDATION.md)입니다. 로컬 production 서브경로/루트 경로, 전체 회귀, 화면과 최신 성능 표본을 한 문서에서 확인할 수 있습니다. 아래의 이전 릴리스/단계별 수치는 해당 날짜의 이력입니다.
+
 개발 브랜치의 픽셀 Worker는 4.41KB이며 무거운 최종 인코더는 필요할 때 읽습니다. PDF는 원시 RGBA 대신 PNG+RGB 해시만 누적합니다. decode/페이지 처리는 순차이며 주변 7개 thumbnail/48MiB LRU, Canvas 0 크기 해제, bitmap.close, Worker terminate, Blob URL revoke를 적용합니다. 취소/오류/60초 timeout과 단일 출력 lock을 검사합니다.
 
 공개 v0.3.0 릴리스는 단위 테스트 **164개**, production 서브경로 Chromium/Edge **각 34개**가 통과했습니다. Linux GitHub Actions의 전체 검증·배포도 성공했고 공개 Pages에서 별도 릴리스 검사 **각 3개**가 통과했습니다. 실제 배포 증거는 [PROGRESS.md](docs/PROGRESS.md)를 기준으로 합니다. 이전 검증에서 axe WCAG A/AA 태그의 빈 화면/편집/light/dark/mobile 위반 0을 확인했으며 모든 스크린리더의 접근성 인증은 아닙니다.
@@ -247,4 +260,4 @@ Remove-Item Env:CAPTURE_PHASE7
 
 ## 프로젝트 문서
 
-[PROJECT.md](PROJECT.md): 요구사항 기준 · [AGENTS.md](AGENTS.md): 작업 규칙 · [PROGRESS.md](docs/PROGRESS.md): 단계/검증/배포 증거 · [DECISIONS.md](docs/DECISIONS.md): 기술 결정 · [ARCHITECTURE.md](docs/ARCHITECTURE.md): 좌표/출력/리소스 구조 · [UI_REDESIGN.md](UI_REDESIGN.md): 작업 화면 개선 기준
+[PROJECT.md](PROJECT.md): 요구사항 기준 · [AGENTS.md](AGENTS.md): 작업 규칙 · [PROGRESS.md](docs/PROGRESS.md): 단계/검증/배포 증거 · [DECISIONS.md](docs/DECISIONS.md): 기술 결정 · [ARCHITECTURE.md](docs/ARCHITECTURE.md): 좌표/출력/리소스 구조 · [UI_REDESIGN.md](UI_REDESIGN.md): 작업 화면 개선 기준 · [REDESIGN_VALIDATION.md](docs/REDESIGN_VALIDATION.md): 최종 검증/재현/남은 범위

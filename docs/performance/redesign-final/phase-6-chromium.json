@@ -1,0 +1,23 @@
+{
+  "browser": "chromium",
+  "viewport": "1280x900",
+  "pngPixels": 4000000,
+  "repeatedCloseCycles": 8,
+  "pdfPages": 120,
+  "tiffPages": 120,
+  "outputs": {
+    "many.pdf": {
+      "bytes": 832775,
+      "elapsedMs": 13687
+    },
+    "many.tif": {
+      "bytes": 447848,
+      "elapsedMs": 1071
+    }
+  },
+  "elapsedMs": 17218,
+  "baselineJsHeapBytes": 1653416,
+  "observedPeakJsHeapBytes": 9002968,
+  "finalJsHeapBytes": 6747788,
+  "note": "CDP JS heap samples exclude native Canvas/decoder/GPU memory; not a total memory limit or universal benchmark."
+}

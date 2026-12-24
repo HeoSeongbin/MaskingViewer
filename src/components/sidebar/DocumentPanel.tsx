@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FileStack, FileImage, FileText, X, Plus } from 'lucide-react';
 import { useDocumentStore } from '../../stores/documentStore';
 import { closeDocument } from '../../features/file-upload/documentActions';
@@ -16,11 +16,22 @@ import { transformPixels } from '../../core/image/colorTransform';
 function Thumbnail({
   document,
   index,
+  canRender,
+  onSelect,
 }: {
   document: DocumentModel;
   index: number;
+  canRender: boolean;
+  onSelect: (index: number, button: HTMLButtonElement) => void;
 }) {
-  const { page, error } = useRenderedPage(document.id, index, 160);
+  // New thumbnails wait for the active preview; existing ones stay mounted.
+  const [requested, setRequested] = useState(canRender);
+  if (canRender && !requested) setRequested(true);
+  const { page, error } = useRenderedPage(
+    requested ? document.id : undefined,
+    index,
+    160,
+  );
   const edit = useEditStore(
     (state) => state.pages[pageKey(document.id, index)] ?? DEFAULT_EDIT,
   );
@@ -58,7 +69,7 @@ function Thumbnail({
   return (
     <button
       className={`thumbnail ${document.currentPage === index ? 'selected' : ''}`}
-      onClick={() => useDocumentStore.getState().setPage(document.id, index)}
+      onClick={(event) => onSelect(index, event.currentTarget)}
       aria-label={`${index + 1}페이지 선택`}
       aria-current={document.currentPage === index ? 'page' : undefined}
     >
@@ -80,6 +91,61 @@ function Thumbnail({
         )}
       </span>
     </button>
+  );
+}
+function PageThumbnails({
+  document,
+  start,
+  previewReady,
+}: {
+  document: DocumentModel;
+  start: number;
+  previewReady: boolean;
+}) {
+  const [ready, setReady] = useState(previewReady);
+  if (previewReady && !ready) setReady(true);
+  const list = useRef<HTMLDivElement>(null);
+  const anchor = useRef<{ index: number; top: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!ready) return;
+    const selected = list.current?.querySelector<HTMLElement>(
+      '[aria-current="page"]',
+    );
+    const panel = list.current?.closest<HTMLElement>('.documents');
+    const previous = anchor.current;
+    anchor.current = null;
+    if (!selected || !panel) return;
+    const rect = selected.getBoundingClientRect();
+    if (previous?.index === document.currentPage) {
+      // Compensate for thumbnails entering/leaving the seven-page window.
+      panel.scrollTop += rect.top - previous.top;
+    } else {
+      // Page-number/next/previous navigation only scrolls this panel as needed.
+      const bounds = panel.getBoundingClientRect();
+      if (rect.top < bounds.top) panel.scrollTop += rect.top - bounds.top;
+      else if (rect.bottom > bounds.bottom)
+        panel.scrollTop += rect.bottom - bounds.bottom;
+    }
+  }, [document.currentPage, start, ready]);
+  return (
+    <div className="thumbnail-list" ref={list}>
+      {ready &&
+        Array.from({ length: Math.min(7, document.pageCount) }, (_, i) => (
+          <Thumbnail
+            key={`${document.id}:${start + i}`}
+            document={document}
+            index={start + i}
+            canRender={previewReady}
+            onSelect={(index, button) => {
+              anchor.current = {
+                index,
+                top: button.getBoundingClientRect().top,
+              };
+              useDocumentStore.getState().setPage(document.id, index);
+            }}
+          />
+        ))}
+    </div>
   );
 }
 export function DocumentPanel({ onOpen }: { onOpen?: () => void }) {
@@ -159,16 +225,12 @@ export function DocumentPanel({ onOpen }: { onOpen?: () => void }) {
               {active.pageCount}
             </span>
           </div>
-          <div className="thumbnail-list">
-            {activePreview &&
-              Array.from({ length: Math.min(7, active.pageCount) }, (_, i) => (
-                <Thumbnail
-                  key={`${active.id}:${start + i}`}
-                  document={active}
-                  index={start + i}
-                />
-              ))}
-          </div>
+          <PageThumbnails
+            key={active.id}
+            document={active}
+            start={start}
+            previewReady={Boolean(activePreview)}
+          />
           <p className="muted small-note">
             현재 페이지 주변의 썸네일만 불러옵니다.
           </p>

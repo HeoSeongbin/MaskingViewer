@@ -298,6 +298,7 @@ button:active:not(:disabled):not(.primary-button) {
   grid-column: 2;
   grid-row: 1;
   border-right: 1px solid var(--line);
+  overflow-anchor: none;
 }
 .viewer {
   grid-column: 3;
@@ -837,6 +838,10 @@ input[type='color'] {
 }
 .status-version {
   font-size: var(--font-caption);
+}
+.zoom-slot-active {
+  /* Keep the footer height stable while a page preview is loading. */
+  min-height: var(--control-height);
 }
 .status-divider {
   margin: 0 5px;

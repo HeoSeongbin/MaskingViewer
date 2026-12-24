@@ -1,8 +1,27 @@
 # 개발 진행 상태
 
-최종 갱신: 2026-12-23 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
+최종 갱신: 2026-12-24 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
 
-## 현재 작업 — Redesign Phase 6: UX 및 디자인 완성도 개선 완료 (2026-12-23)
+## 현재 작업 — Redesign Phase 7: 최종 회귀 검증 및 문서화 완료 (2026-12-24)
+
+- 범위: UI_REDESIGN Phase 7과 회귀 체크리스트를 기준으로 기존 코드·문서·설정을 대조했다. re-design / cd8ee6e에서 직전 미커밋 썸네일 스크롤 수정과 검사를 보존한 채 검증했다. 기존 Redesign 1~6을 중복 구현하지 않고 1~7의 로컬 검증을 마무리했다.
+- 실행 결과: 설치 직접 의존성 확인(npm ls --depth=0), 타입/ESLint/Prettier/git diff --check, production build, Vitest 16파일 176개가 통과했다. /MaskingViewer/ 전체 E2E Chromium 55개(2.0분), Edge 55개(1.9분)가 통과했다. / 경로로 별도 빌드하여 release.spec.ts Chromium 3개(7.5초)·Edge 3개(7.8초)를 통과한 뒤 기본 /MaskingViewer/ 빌드를 복원했다. npm ci 재설치·원격 Linux CI·공개 사이트 배포 검증은 실행하지 않았다.
+- 검증 근거: 입력/다중 페이지·변환/HiDPI·마스킹/Undo/Redo·단축키·Split 읽기 전용/제스처·출력 재디코딩/재열기·PDF 객체 제거·Worker/취소·포커스/접근성·썸네일 유지와 대용량 회귀를 포함한다. 독립 integration 스크립트 대신 기존 Vitest 조정 검사와 실제 파일 E2E를 사용했다. 기존 기대 픽셀/좌표/메모리 관문은 완화하지 않았으며 새 회귀 실패는 발견하지 않았다.
+- 성능: 120페이지 PDF/TIFF 출력, 400만 픽셀 PNG, 8회 닫기 및 GC 검사를 새로 실행했다. Chromium/Edge PDF 출력 13.687/13.942초, TIFF 1.071/1.339초, JS heap 증가 약 4.86/4.85MiB로 기존 32MiB 관문을 통과했다. Canvas/native/GPU/전체 Worker 메모리 상한이나 보편적 성능 수치로 해석하지 않는다. 원본 측정 JSON 2개를 docs/performance/redesign-final/에 보관한다.
+- 화면 검토: docs/screenshots/redesign-final/에 실제 브라우저 최종 화면 19개를 새로 촬영했다. Light/Dark 비교·내보내기·390px 모바일·로딩·긴 이름 화면을 직접 열어 잘림/정렬/조작 접근을 확인했고 추가 수정이 필요한 문제는 발견하지 않았다. 2560/1920/1600/1366/1280/390px 캡처와 기존 1100/900px·작은 모바일 높이 자동 검사를 유지한다. 과거 캡처는 보존했다.
+- 변경: e2e/redesign.spec.ts에 REDESIGN_SCREENSHOT_DIR 선택을 추가했다. README 현재 화면/검증 안내, ARCHITECTURE의 작업 UI 수명주기, DECISIONS 026, 이 진행 문서를 갱신했다. docs/REDESIGN_VALIDATION.md에 요구별 검사·변경 목록·재현·제약을 종합하고 docs/validation/에 두 경로 빌드 정보를 보관했다. 빌드는 dirty=true로 직전 스크롤 수정도 포함하며 기록된 HEAD만으로 미커밋 소스를 식별할 수 없다. PDF/TIFF/좌표/영구 마스킹/출력 엔진·의존성·배포 설정은 변경하지 않았다.
+- 남은 확인: 사용자 최종 Light/Dark 및 실제 문서 사용성 검토, 요청 시 커밋/push 후 PR Linux CI, 별도 병합/배포 요청 이후 공개 사이트 검증. Firefox 이전 좌표 오차 이력·Safari·실제 터치/스크린리더 및 기존 포맷/150 DPI 미리보기 제약은 유지한다. 이번 작업에서 커밋·push·main 병합·실제 배포는 하지 않았다.
+
+## 이전 작업 — 썸네일 페이지 선택 시 스크롤 위치 유지 수정 완료 (2026-12-24)
+
+- 사용자 증상: 아래로 스크롤해 6페이지를 선택하면 목록이 맨 위로 돌아가 선택 정보와 7페이지를 다시 찾아야 했다. 기준 re-design / cd8ee6e, 시작 시 작업 트리 깨끗함. PROJECT/AGENTS/진행·결정 문서와 기존 Sidebar/렌더링 hook/지연 로딩·페이지 탐색 요구를 확인했다. Phase 7 신규 작업·커밋·push·배포는 진행하지 않는다.
+- 재현: e2e/thumbnail-scroll.spec.ts에 생성 PDF 7페이지/20페이지 사례를 추가했다. 수정 전 두 검사가 실패했고, 6페이지 top이 각각 708px/373px 이동했다. 목록이 activePreview 대기 중 제거되고 주변 7페이지 창도 재배치되는 것이 원인이었다.
+- 구현: 파일별 썸네일 목록을 첫 preview 준비 후 유지하고, 기존 썸네일 DOM/Canvas와 저해상도 요청을 유지한다. 새 썸네일은 활성 preview를 기다린 뒤 요청한다. 선택 직전/직후 위치 차이만 패널 scrollTop에 반영해 주변 범위가 바뀌어도 선택 위치를 보존한다. 외부 페이지 이동은 패널 안에서 선택 항목을 최소한으로 드러내며 본문 스크롤을 강제로 바꾸지 않는다. 브라우저 자동 anchoring 중복은 해제했다.
+- 추가 원인: 첫 수정 후 Chromium 관련 17개 중 16개 통과/1개 실패했다. 목록 맨 아래에서 6px가 움직였으며, 페이지 전환 중 확대 도구 portal이 잠시 사라져 상태줄/패널 높이가 바뀌는 현상이었다. 활성 문서의 zoom slot 높이를 유지해 최대 scrollTop의 일시적인 축소를 방지했다. 기대값을 느슨하게 바꾸지 않는다.
+- 검사: 6→7 선택 시 화면 높이/선택 node 유지, 7페이지 문서의 scrollTop 동일, 다음 페이지 노출, 페이지 번호로 마지막 페이지 이동, 최대 7개 썸네일 제한을 검사한다. 타입/ESLint/build와 Vitest 16파일 176개는 통과했다. 최종 타입/ESLint/Prettier/git diff --check 및 /MaskingViewer/ production build, Vitest 16파일 176개, Chromium 관련 21개(45.5초)·Edge 관련 21개(48.6초)가 모두 통과했다. 실제 생성 PDF에서 6→7 클릭 후 위치와 다음 페이지 노출을 확인하고 7/20페이지 문서 화면을 직접 검토했다. 기존 120페이지 PDF/TIFF 지연 렌더링·자원 회수와 페이지/오류/접근성 검사를 포함한다. 전체 55개 suite 또는 Linux CI를 새로 실행했다고 보고하지 않는다.
+- 범위/다음: src/components/sidebar/DocumentPanel.tsx, src/app/App.tsx, src/app/styles.css, e2e/thumbnail-scroll.spec.ts(신규), docs/PROGRESS.md, docs/DECISIONS.md와 새 캡처. PDF/TIFF Adapter·렌더링 엔진·마스킹 좌표·출력·의존성·배포 설정은 변경하지 않는다. 실제 Linux CI/Firefox/Safari/모바일 실기기 검증은 하지 않았다. 다음 순차 단계는 Redesign Phase 7이며 원격 push와 배포는 별도 요청 전 수행하지 않는다.
+
+## 이전 작업 — Redesign Phase 6: UX 및 디자인 완성도 개선 완료 (2026-12-23)
 
 - 기준: re-design / 2019f19, 시작 시 작업 트리 깨끗함. PROJECT/AGENTS/진행·결정 문서, UI_REDESIGN 18절·Phase 6 및 현재 UI/상태/회귀 검사를 대조했다. 기존 구조와 기능을 재사용하고 Phase 7 이후의 별도 작업은 시작하지 않는다. 후속 사용자 요청에 따라 검증한 Phase 6 변경을 re-design에 커밋하고 origin/re-design으로 push한다. main 병합과 실제 배포는 수행하지 않는다.
 - 구현: 좁은 화면에서도 Inspector의 기존 보정/문서 정보 탭을 직접 여는 도구; 패널 local state 콜백 context; 페이지 입력 오류의 ARIA 연결/입력 포커스/Esc 복원/외부 페이지 전환 시 오류 해제; 경계 이전·다음 disabled와 번호 입력 포커스; 오류 말풍선으로 footer/Viewer 높이 유지; 헤더·파일·페이지 도구 title 보완.
