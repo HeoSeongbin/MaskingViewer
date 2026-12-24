@@ -20,34 +20,7 @@ React + TypeScript로 만든 브라우저 문서 편집·영구 마스킹 도구
 
 최종 작업 화면은 Header·세로 도구·문서 탐색기·Viewer·Inspector·상태줄로 구성됩니다. 편집/결과/분할 비교, 접이식 패널, 보정 바로가기, 키보드 입력/오류 복구와 내보내기 모달을 제공합니다. 썸네일을 선택해도 목록을 비우지 않고 선택한 위치를 유지하며, 최대 7개 지연 렌더링 정책을 유지합니다.
 
-[Light 편집](docs/screenshots/redesign-final/edit-light.png) · [Dark 비교](docs/screenshots/redesign-final/split-dark.png) · [모바일](docs/screenshots/redesign-final/layout-390.png) · [내보내기](docs/screenshots/redesign-final/export-light.png) · [스크롤 유지](docs/screenshots/thumbnail-scroll/7-pages.png). Phase 7에서 타입/빌드·단위 176개·Chromium/Edge 전체 E2E 각 55개와 루트 경로 각 3개 검사를 통과했습니다. 배포 경로·성능·제약을 포함한 결과를 [검증 문서](docs/REDESIGN_VALIDATION.md)에 기록합니다.
-
-<details>
-<summary>단계별 구현·검증 이력</summary>
-
-Redesign Phase 2에서는 **디자인 시스템**을 개선했습니다. 기존 화면 구조와 기능을 유지하면서 Light/Dark의 색상·주요 버튼 전경색, 간격, 13px 본문/입력과 11–12px 보조 글자, 제어 높이, 아이콘, 포커스·Hover·비활성 상태를 공통 CSS 토큰으로 통합했습니다. 주요 버튼은 36px, 일반 제어는 32px이며 상태줄은 compact 크기를 유지합니다. Dark의 native 제어에도 테마를 적용하고 문서 이미지·마스킹 색상은 변경하지 않습니다.
-
-[Phase 2 Light 화면](docs/screenshots/phase-2-design-system/light.png) · [Phase 2 Dark 화면](docs/screenshots/phase-2-design-system/dark.png)에는 실제 Hover·키보드 포커스 상태가 포함되어 있습니다. 해당 단계에서는 레이아웃과 문서 처리 기능을 유지했습니다. 단계별 상태와 검증 범위는 PROGRESS.md를 기준으로 합니다.
-
-Phase 2 검증은 타입·ESLint·Prettier·production build, 단위 **170개**, Chromium·Edge 전체 E2E **각 40개** 통과입니다. 새 검사는 주요 버튼·Hover 글자 대비 ≥4.5, 입력 경계 대비 ≥3, 키보드 포커스와 비활성 상태를 확인합니다. 이 결과는 Phase 2 당시의 검증 기록입니다.
-
-**Redesign Phase 3 — 전체 레이아웃**에서는 데스크톱 헤더를 한 줄로 정리하고 도구 레일 상단에 양쪽 패널 토글을 배치했습니다. 좁은 데스크톱에서는 1100px 이하에서 속성 패널, 900px 이하에서 문서 패널도 기본으로 접어 중앙 뷰어 공간을 확보합니다. 직접 선택한 패널 상태는 창 크기가 바뀌어도 유지되며 새로고침 시 초기화됩니다. 700px 이하에서는 기존 세로 배치와 패널 접근을 유지합니다. 문서 데이터·마스킹 좌표·Undo/Redo·출력 엔진은 변경하지 않았습니다.
-
-[Phase 3 데스크톱](docs/screenshots/phase-3-layout/1280.png) · [좁은 데스크톱](docs/screenshots/phase-3-layout/900.png) · [Dark](docs/screenshots/phase-3-layout/dark.png) · [모바일](docs/screenshots/phase-3-layout/390.png). 최종 검증 상태는 [PROGRESS](docs/PROGRESS.md), 반응형 패널 정책은 [DECISIONS](docs/DECISIONS.md)의 021을 참고하세요. Phase 3의 변경은 re-design에 커밋·push했으며 운영 배포와 main 병합은 수행하지 않았습니다.
-
-**Redesign Phase 4 — 편집 기능 UI**에서는 파일 형식 아이콘·페이지별 마스킹 개수와 보정 그룹을 정리했습니다. 회전·반전·색상 보정·복원을 구분하며 기존 페이지/배율/마스킹 속성과 단축키를 유지합니다. 다운로드는 모달 대화상자에서 형식·범위·DPI·예상 결과를 고릅니다. Tab/Shift+Tab은 대화상자 안에서 순환하고 배경 문서 단축키는 실행되지 않습니다. Escape는 출력 중이면 취소하고, 처리 중이 아니면 닫은 뒤 다운로드 버튼으로 포커스를 돌려줍니다.
-
-[보정 Light](docs/screenshots/phase-4-controls/adjustments-light.png) · [보정 Dark](docs/screenshots/phase-4-controls/adjustments-dark.png) · [내보내기](docs/screenshots/phase-4-controls/export-light.png) · [모바일 내보내기](docs/screenshots/phase-4-controls/export-mobile-dark.png). 기존 출력 제약과 검증 기준을 유지하며 단계별 결과는 PROGRESS에 기록합니다. Phase 4 최종 타입·ESLint·포맷·production build, 단위 170개, Chromium·Edge 전체 E2E 각 44개가 통과했습니다. 다음 순차 단계는 Phase 5입니다. Phase 4 변경은 후속 요청에 따라 re-design에 커밋·push하며, 운영 배포와 main 병합은 수행하지 않습니다.
-
-**Redesign Phase 5 — Split-View**에서는 기존 단일 Canvas 비교를 유지하면서 모드 전환 중 드래그를 안전하게 정리하고 분할 포인터 처리를 보강했습니다. 기본 버튼의 주 포인터로 이동하며 Esc는 진행 중 분할 드래그를 시작 위치로 되돌립니다. 방향키·Shift·Home/End와 **분할 50%로 복원**을 사용할 수 있습니다. 보정은 양쪽에 동일하게 유지하고 마스킹만 비교합니다. 결과/비교에서는 편집에서 숨겼던 영역도 모두 표시하고, 편집으로 돌아오면 기존 숨김 설정을 유지합니다. 비교 표시·분할 위치는 Undo/Redo와 다운로드 데이터에 추가하지 않습니다.
-
-[Split Light](docs/screenshots/phase-5-comparison/split-light.png) · [Split Dark](docs/screenshots/phase-5-comparison/split-dark.png) · [Result](docs/screenshots/phase-5-comparison/result-dark.png) · [모바일](docs/screenshots/phase-5-comparison/split-mobile.png). PDF는 150 DPI 기준 미리보기이며 파일은 기존 Export Pipeline에서 별도로 합성·검증합니다. 반복 조작 시 추가 처리 자원이 생성되지 않는 검사와 [계측 표본](docs/screenshots/phase-5-comparison/resources.json)을 추가했습니다. 전체 native/GPU 메모리 수치와는 구분합니다. 타입·ESLint·포맷·production build, 단위 174개와 Chromium·Edge 전체 E2E 각 49개가 통과했습니다. 상세 결과는 PROGRESS에 기록하며 다음 순차 단계는 Phase 6입니다. Phase 5 변경은 후속 요청에 따라 re-design에 커밋·push하며, main 병합과 운영 배포는 수행하지 않습니다.
-
-**Redesign Phase 6 — UX 및 접근성**에서는 왼쪽 도구의 **이미지 보정 열기 / 문서 정보 열기**로 접힌 Inspector를 바로 펼칠 수 있습니다. 페이지 번호 오류는 입력 옆에 연결된 안내로 표시하고 Esc로 현재 번호를 복원합니다. 페이지를 바꿔도 이동 폼을 재생성하지 않으며 경계에서는 이전/다음을 비활성화하고 번호 입력에 포커스를 유지합니다. 헤더와 속성 패널의 전체 마스킹 삭제는 같은 확인 절차를 거치며 Undo로 복원할 수 있습니다. 색상 처리 오류에는 보정 설정으로 복구하는 동선을 제공하고 업로드 오류를 닫으면 작업 영역으로 포커스를 돌려줍니다.
-
-[페이지 입력 오류](docs/screenshots/phase-6-ux/page-error-light.png) · [모바일 오류 안내](docs/screenshots/phase-6-ux/page-error-mobile.png) · [좁은 화면 Inspector](docs/screenshots/phase-6-ux/compact-inspector.png) · [색상 오류 복구](docs/screenshots/phase-6-ux/color-error-dark.png) · [처리 중](docs/screenshots/phase-6-ux/processing-dark.png). 실제 처리 상태와 기존 Light/Dark 토큰을 사용하며 문서 처리·마스킹·출력 엔진은 유지합니다. 타입·ESLint·포맷·production build, 단위 176개와 Chromium·Edge 전체 E2E 각 53개가 통과했습니다. 상세 결과는 PROGRESS에 기록합니다. Phase 6 변경은 후속 요청에 따라 re-design에 커밋·push하며, main 병합과 운영 배포는 수행하지 않습니다. 다음 단계는 Phase 7입니다.
-
-</details>
+[Light 편집](docs/screenshots/redesign-final/edit-light.png) · [Dark 비교](docs/screenshots/redesign-final/split-dark.png) · [모바일](docs/screenshots/redesign-final/layout-390.png) · [내보내기](docs/screenshots/redesign-final/export-light.png) · [스크롤 유지](docs/screenshots/thumbnail-scroll/7-pages.png).
 
 마스킹 탭은 **영역 목록 → 선택 영역의 원본 좌표 속성 → 색상·표시 설정** 순서입니다. 목록 행의 휴지통 버튼으로 바로 삭제하고 Undo로 복원할 수 있습니다. 다른 영역을 삭제해도 현재 선택은 유지합니다. 결과·분할 비교에서는 이 삭제 버튼도 비활성화됩니다.
 
@@ -65,7 +38,7 @@ Phase 2 검증은 타입·ESLint·Prettier·production build, 단위 **170개**,
 
 ![다크 모드 분할 비교](docs/screenshots/redesign-final/split-dark.png)
 
-기존 UI는 [이전 릴리스 화면](docs/screenshots/release/editor-light.png), 새 보정 화면은 [이미지 보정 탭](docs/screenshots/redesign-final/adjustments-dark.png), 패널을 접은 화면은 [작업 영역 확장](docs/screenshots/redesign-final/panels-collapsed.png)에서 비교할 수 있습니다. 이전 화면은 과거 릴리스 캡처이며 이번 변경 직전에 새로 촬영한 기준 화면은 아닙니다.
+[이미지 보정 탭](docs/screenshots/redesign-final/adjustments-dark.png) · [패널을 접은 작업 화면](docs/screenshots/redesign-final/panels-collapsed.png)
 
 새 화면 캡처와 비교·출력 독립성 검사는 다음과 같이 재현합니다. 기존 전체 E2E에는 이 검사도 포함됩니다.
 
@@ -205,7 +178,7 @@ PDF는 새 문서에 처리된 이미지밖에 넣지 않습니다. 원본 PDF �
 
 검사 실패/취소 시 다운로드하지 않습니다. 지정 mask의 새 결과물에 관한 검증이며 원본 파일 삭제나 모든 복구 공격에 대한 보안 인증은 아닙니다. 원본과 같은 형식은 지원되는 PNG/JPEG/PDF/TIFF에 제공하고 BMP/GIF/WEBP는 PNG가 기본입니다.
 
-![새 작업 화면의 결과 다운로드 설정](docs/screenshots/redesign/export-light.png)
+![결과 다운로드 설정](docs/screenshots/redesign-final/export-light.png)
 
 ## 지원 한도와 남은 범위
 
@@ -217,19 +190,13 @@ PDF는 새 문서에 처리된 이미지밖에 넣지 않습니다. 원본 PDF �
 - SVG/HEIC/AVIF/ICO는 미지원. TIFF 출력 압축/EXIF/DPI metadata 보존과 파일 시스템 스트리밍은 제공하지 않습니다.
 - Firefox/Safari·실제 터치·스크린리더, native/Canvas/GPU 전체 메모리와 다양한 대용량 코퍼스는 아직 미검증입니다.
 
-## 성능과 검증 결과
+## 성능과 검증
 
-Redesign 최종 검증의 기준은 [REDESIGN_VALIDATION.md](docs/REDESIGN_VALIDATION.md)입니다. 로컬 production 서브경로/루트 경로, 전체 회귀, 화면과 최신 성능 표본을 한 문서에서 확인할 수 있습니다. 아래의 이전 릴리스/단계별 수치는 해당 날짜의 이력입니다.
+페이지 디코딩과 출력은 순차 처리하고, 주변 7개 썸네일과 48MiB LRU 캐시를 사용합니다. Canvas 해제, bitmap.close, Worker terminate, Blob URL revoke로 자원을 정리하며 무거운 출력 인코더는 필요할 때 불러옵니다. 취소·오류·timeout과 동시 출력 제한도 검사합니다.
 
-개발 브랜치의 픽셀 Worker는 4.41KB이며 무거운 최종 인코더는 필요할 때 읽습니다. PDF는 원시 RGBA 대신 PNG+RGB 해시만 누적합니다. decode/페이지 처리는 순차이며 주변 7개 thumbnail/48MiB LRU, Canvas 0 크기 해제, bitmap.close, Worker terminate, Blob URL revoke를 적용합니다. 취소/오류/60초 timeout과 단일 출력 lock을 검사합니다.
+자동 검사는 좌표 변환, 편집 이력, 결과 파일의 픽셀·페이지·PDF 구조, 재열기와 접근성을 포함합니다. 검증 범위와 제약은 [검증 문서](docs/REDESIGN_VALIDATION.md)에서 확인할 수 있습니다.
 
-공개 v0.3.0 릴리스는 단위 테스트 **164개**, production 서브경로 Chromium/Edge **각 34개**가 통과했습니다. Linux GitHub Actions의 전체 검증·배포도 성공했고 공개 Pages에서 별도 릴리스 검사 **각 3개**가 통과했습니다. 실제 배포 증거는 [PROGRESS.md](docs/PROGRESS.md)를 기준으로 합니다. 이전 검증에서 axe WCAG A/AA 태그의 빈 화면/편집/light/dark/mobile 위반 0을 확인했으며 모든 스크린리더의 접근성 인증은 아닙니다.
-
-[Chromium](docs/performance/phase-6-chromium.json) / [Edge](docs/performance/phase-6-msedge.json) 표본은 120페이지 PDF/TIFF 전체 출력과 400만 픽셀 PNG, 8회 반복 닫기의 JS heap을 기록합니다. 강제 GC 후 heap 증가 32MiB 이하를 검사합니다. native/Canvas/GPU/전체 Worker 메모리와 전체 순간 peak를 포함하지 않는 표본이며 보편 성능 보장은 아닙니다. [실제 Linux CI 표본](docs/performance/phase-7-linux-ci.json)도 artifact에서 내려받아 보관했습니다.
-
-`re-design` 로컬 검증(2026-12-14)은 단위/컴포넌트 **167개**, 전체 E2E Chromium·Edge **각 38개** 통과입니다. 마지막 상태줄 CSS 보완 뒤 새 빌드에서 영향받는 비교·레이아웃 검사 **각 4개**도 다시 통과했습니다. 타입/ESLint/Prettier/production build를 검사했고 원격 CI·운영 배포는 수행하지 않았습니다. [Chromium](docs/performance/redesign/chromium.json) / [Edge](docs/performance/redesign/msedge.json)의 새 120페이지·400만 픽셀·반복 닫기 표본과 상세 범위는 PROGRESS.md에 기록합니다. 기존 메모리·지원 한도와 측정 제약은 그대로 적용합니다.
-
-2026-12-15의 Phase 2 이전 목록 보완에서는 마스킹 목록 우선 배치와 행별 삭제·선택 유지·Undo 복원·비교 모드 삭제 차단을 보강했습니다. 타입/ESLint/포맷/production build, 단위·컴포넌트 **170개**, Chromium·Edge 전체 E2E **각 38개**가 통과했습니다. 기존 좌표·출력·캐시·의존성은 유지했고 이번 추가 변경은 미커밋이며 원격 push/배포하지 않았습니다. 과거 성능 JSON은 해당 날짜의 표본으로 유지합니다.
+[Chromium](docs/performance/redesign-final/phase-6-chromium.json) / [Edge](docs/performance/redesign-final/phase-6-msedge.json) 성능 표본은 120페이지 PDF/TIFF 출력, 400만 픽셀 PNG와 8회 반복 닫기의 JS heap을 기록합니다. 강제 GC 후 heap 증가 32MiB 이하를 검사합니다. native Canvas·GPU·전체 Worker 메모리를 포함하지 않으며 모든 문서의 성능을 보장하는 수치는 아닙니다.
 
 ## GitHub Pages와 공개 사이트 검증
 
@@ -246,14 +213,6 @@ npm run test:deployment
 
 배포 검사는 서버를 새로 시작하지 않고 실제 HTTPS 사이트에서 이미지/PDF/TIFF를 업로드하고, 마스킹·회전·반전·다운로드·픽셀/페이지 검증과 결과 재개방을 실행합니다. 로컬 검증/원격 CI/공개 사이트 검증은 구분합니다. CI 실패 진단과 새 성능 보고서는 artifact로 7일 보관합니다.
 
-화면은 실제 fixture 검사에서 재현합니다.
-
-```powershell
-$env:CAPTURE_PHASE7 = '1'
-npm run test:e2e -- e2e/release.spec.ts
-Remove-Item Env:CAPTURE_PHASE7
-```
-
 ## 프로젝트 문서
 
-[PROJECT.md](PROJECT.md): 요구사항 기준 · [AGENTS.md](AGENTS.md): 작업 규칙 · [PROGRESS.md](docs/PROGRESS.md): 단계/검증/배포 증거 · [DECISIONS.md](docs/DECISIONS.md): 기술 결정 · [ARCHITECTURE.md](docs/ARCHITECTURE.md): 좌표/출력/리소스 구조 · [UI_REDESIGN.md](UI_REDESIGN.md): 작업 화면 개선 기준 · [REDESIGN_VALIDATION.md](docs/REDESIGN_VALIDATION.md): 최종 검증/재현/남은 범위
+[PROJECT.md](PROJECT.md): 요구사항 기준 · [AGENTS.md](AGENTS.md): 작업 규칙 · [PROGRESS.md](docs/PROGRESS.md): 개발 이력 · [DECISIONS.md](docs/DECISIONS.md): 기술 결정 · [ARCHITECTURE.md](docs/ARCHITECTURE.md): 좌표/출력/리소스 구조 · [UI_REDESIGN.md](UI_REDESIGN.md): 작업 화면 개선 기준 · [REDESIGN_VALIDATION.md](docs/REDESIGN_VALIDATION.md): 최종 검증/재현/남은 범위

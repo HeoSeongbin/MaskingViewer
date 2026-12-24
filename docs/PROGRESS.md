@@ -2,7 +2,13 @@
 
 최종 갱신: 2026-12-24 (Asia/Seoul). 기준 문서: PROJECT.md / AGENTS.md / UI_REDESIGN.md.
 
-## 현재 작업 — Redesign Phase 7: 최종 회귀 검증 및 문서화 완료 (2026-12-24)
+## 현재 작업 — README 사용자 안내 정리
+
+- 사용자 요청에 따라 origin/main의 40f689a README 수정(상단 단계·브랜치 안내 삭제)을 기준으로 반영했다. 후속 사용자 요청에 따라 최신 origin/main으로 로컬 main을 fast-forward한 뒤 이 문서 변경만 main에 커밋한다. 원격 push는 수행하지 않는다.
+- README의 단계별 구현·검증 이력, 단계 완료 보고, 과거 날짜별 테스트 수치와 커밋/push 예정 문구를 제거했다. 사용법·화면·기술 스택 선택 이유·지원 한도·실행/검사/배포 방법은 유지했다. 성능 설명과 검증 링크는 간결한 현재 안내로 정리했다. 기존 개발·검증 이력과 증거 파일은 보존한다.
+- 검증: 문서 포맷·README 상대 링크·단계별 서술 제거·git diff --check와 타입 검사/production build가 통과했다. 앱 소스 변경이 없어 단위/E2E는 재실행하지 않는다.
+
+## 이전 작업 — Redesign Phase 7: 최종 회귀 검증 및 문서화 완료 (2026-12-24)
 
 - 범위: UI_REDESIGN Phase 7과 회귀 체크리스트를 기준으로 기존 코드·문서·설정을 대조했다. re-design / cd8ee6e에서 직전 미커밋 썸네일 스크롤 수정과 검사를 보존한 채 검증했다. 기존 Redesign 1~6을 중복 구현하지 않고 1~7의 로컬 검증을 마무리했다.
 - 실행 결과: 설치 직접 의존성 확인(npm ls --depth=0), 타입/ESLint/Prettier/git diff --check, production build, Vitest 16파일 176개가 통과했다. /MaskingViewer/ 전체 E2E Chromium 55개(2.0분), Edge 55개(1.9분)가 통과했다. / 경로로 별도 빌드하여 release.spec.ts Chromium 3개(7.5초)·Edge 3개(7.8초)를 통과한 뒤 기본 /MaskingViewer/ 빌드를 복원했다. npm ci 재설치·원격 Linux CI·공개 사이트 배포 검증은 실행하지 않았다.
